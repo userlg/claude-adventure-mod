@@ -1,0 +1,97 @@
+// 8-bit sound effects. On Windows the engine's $.audio.play stays silent in this app, so each WAV
+// is played by the system's own SoundPlayer through PowerShell; $.audio.play is the fallback.
+// Volume is baked into each WAV, so no gain is passed here.
+
+import type { EngineInterface } from 'claude-code'
+
+export type Sound =
+  | 'check'
+  | 'fail'
+  | 'level_up'
+  | 'stage_clear'
+  | 'evolution'
+  | 'prestige'
+  | 'victory'
+  | 'defeat'
+  | 'sweat'
+  | 'tired'
+  | 'panting'
+  | 'exhausted'
+
+export const SOUNDS: readonly Sound[] = [
+  'check', 'fail', 'level_up', 'stage_clear', 'evolution', 'prestige', 'victory', 'defeat', 'sweat', 'tired', 'panting', 'exhausted',
+]
+
+const CHECK_TAKES = 3
+/** Checks closer than this stay quiet, so a burst of quick tool calls does not rattle. */
+const CHECK_MIN_GAP_MS = 1500
+const SOUND_ENABLED_KEY = 'sound-enabled'
+
+let lastCheckAt = 0
+let lastCheckTake = 0
+let warnedOnce = false
+
+export async function isSoundEnabled($: EngineInterface): Promise<boolean> {
+  return (await $.store.get(SOUND_ENABLED_KEY)) !== false
+}
+
+export async function setSoundEnabled($: EngineInterface, enabled: boolean): Promise<void> {
+  await $.store.set(SOUND_ENABLED_KEY, enabled)
+}
+
+/** Which file plays: checks rotate between takes and never repeat the same one twice in a row. */
+function fileFor(sound: Sound): string {
+  if (sound !== 'check') return sound
+  let take = 1 + Math.floor(Math.random() * CHECK_TAKES)
+  if (take === lastCheckTake) take = (take % CHECK_TAKES) + 1
+  lastCheckTake = take
+  return `check${take}`
+}
+
+function playWithWindowsPlayer($: EngineInterface, path: string) {
+  const script = `(New-Object System.Media.SoundPlayer '${path.replace(/'/g, "''")}').PlaySync()`
+  return $.process.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', script], { timeoutMs: 15_000 })
+}
+
+/** For /adventure-sound test [name]: plays one sound, waits for it and says which way worked. */
+export async function testSound($: EngineInterface, sound: Sound = 'level_up'): Promise<string> {
+  const file = sound === 'check' ? 'check1' : sound
+  const path = `${$.plugin.root}/sounds/${file}.wav`.replace(/\//g, '\\')
+  try {
+    const result = await playWithWindowsPlayer($, path)
+    if (result.exitCode === 0) return `Played ${path} with the Windows sound player. Did you hear it?`
+    return `Windows sound player failed (exit ${result.exitCode}): ${result.stderr.trim().slice(0, 300)}`
+  } catch (error) {
+    try {
+      await $.audio.play({ asset: `sounds/${file}.wav` })
+      return `PowerShell could not start (${String(error).slice(0, 160)}); handed the sound to the app instead.`
+    } catch (fallbackError) {
+      return `No way to play sound here: ${String(error).slice(0, 160)} / ${String(fallbackError).slice(0, 160)}`
+    }
+  }
+}
+
+/** Plays a sound without waiting for it. `force` ignores the mute (used by /adventure-sound test). */
+export async function play($: EngineInterface, sound: Sound, now: number, force = false): Promise<void> {
+  if (!force && !(await isSoundEnabled($))) return
+  if (sound === 'check') {
+    if (now - lastCheckAt < CHECK_MIN_GAP_MS) return
+    lastCheckAt = now
+  }
+  const file = fileFor(sound)
+  const path = `${$.plugin.root}/sounds/${file}.wav`.replace(/\//g, '\\')
+  void playWithWindowsPlayer($, path)
+    .then(result => {
+      if (result.exitCode !== 0) throw new Error(result.stderr.trim() || `exit ${result.exitCode}`)
+    })
+    .catch(async (error: unknown) => {
+      try {
+        await $.audio.play({ asset: `sounds/${file}.wav` })
+      } catch {
+        if (!warnedOnce) {
+          warnedOnce = true
+          $.ui.toast(`🔇 adventure_mod could not play sound: ${String(error).slice(0, 120)}`)
+        }
+      }
+    })
+}
