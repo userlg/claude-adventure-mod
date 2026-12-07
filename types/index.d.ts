@@ -57,6 +57,8 @@ declare module 'claude-code' {
     adventure_mod: {
       actions: Shaped<ActionEntry[]>
       quest: Shaped<Quest | null>
+      /** Built from Claude's own task list (TodoWrite, TaskCreate, TaskUpdate) in this session. */
+      sessionQuest: Shaped<Quest | null>
       xp: number
       turn: Shaped<Turn>
       fatigue: Shaped<Fatigue>

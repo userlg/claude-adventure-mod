@@ -38,6 +38,7 @@ import {
   type GearSlot,
   type Trophy,
 } from './progression'
+import { applyTaskCall, sessionQuestTitle, TASK_TOOLS } from './session-tasks'
 import { DEFAULT_QUEST_FILE_NAME, expiredIds, newlyDone, parseQuest, QUEST_FILE_KEY, updateDoneAt } from './quests'
 
 const PANE = 'adventure'
@@ -54,6 +55,7 @@ const turn = atom({ plugin: 'adventure_mod', key: 'turn' } as const, IDLE_TURN, 
 const fatigue = atom({ plugin: 'adventure_mod', key: 'fatigue' } as const, 0 as Fatigue, { shape: 'fatigue-1' })
 const emote = atom({ plugin: 'adventure_mod', key: 'emote' } as const, null as Emote | null, { shape: 'emote-1' })
 const preview = atom({ plugin: 'adventure_mod', key: 'preview' } as const, null as Preview | null, { shape: 'preview-1' })
+const sessionQuest = atom({ plugin: 'adventure_mod', key: 'sessionQuest' } as const, null as Quest | null, { shape: 'session-quest-1' })
 const stageDoneAt = atom({ plugin: 'adventure_mod', key: 'stageDoneAt' } as const, {} as Record<string, number>, { shape: 'stage-done-at-1' })
 const heroClass = atom({ plugin: 'adventure_mod', key: 'heroClass' } as const, DEFAULT_HERO_CLASS as HeroClassId, { shape: 'hero-class-1' })
 const hiddenStages = atom({ plugin: 'adventure_mod', key: 'hiddenStages' } as const, [] as string[], { shape: 'hidden-stages-1' })
@@ -96,6 +98,17 @@ async function gainXp($: EngineInterface, points: number) {
 async function questFileFor($: EngineInterface): Promise<string> {
   const chosen = await $.store.get(QUEST_FILE_KEY)
   return typeof chosen === 'string' && chosen ? chosen : `${$.plugin.root}/${DEFAULT_QUEST_FILE_NAME}`
+}
+
+/** After either quest changes: note when stages were done, and reward stages just cleared. */
+async function questChanged($: EngineInterface, cleared: number) {
+  const now = await $.clock.now()
+  const stages = [...((await read($, quest))?.stages ?? []), ...((await read($, sessionQuest))?.stages ?? [])]
+  await update($, stageDoneAt, marks => updateDoneAt(marks, { id: 'all', title: '', stages }, now))
+  if (cleared <= 0) return
+  await play($, 'stage_clear', now)
+  $.ui.toast(`🏆 Stage cleared (+${XP_PER_STAGE * cleared} XP)`)
+  await gainXp($, XP_PER_STAGE * cleared)
 }
 
 // ---------- Engine wiring ----------
@@ -150,15 +163,8 @@ export const register: Register = on => {
       questText = text
       const before = await read($, quest)
       await update($, quest, () => parsed)
-      const now = await $.clock.now()
-      await update($, stageDoneAt, marks => updateDoneAt(marks, parsed, now))
-      const cleared = newlyDone(before, parsed)
       // The first read of a session only takes note: those stages were cleared earlier.
-      if (cleared > 0 && before !== null) {
-        await play($, 'stage_clear', now)
-        $.ui.toast(`🏆 Stage cleared (+${XP_PER_STAGE * cleared} XP)`)
-        await gainXp($, XP_PER_STAGE * cleared)
-      }
+      await questChanged($, before === null ? 0 : newlyDone(before, parsed))
     })
 
     return next(e)
@@ -268,7 +274,18 @@ export const register: Register = on => {
 
     try {
       const result = await next(e)
-      await finish(result.deny !== undefined || result.isError === true)
+      const failed = result.deny !== undefined || result.isError === true
+      await finish(failed)
+      // Claude's own task list becomes the session quest, in any project, with no setup.
+      if (!failed && TASK_TOOLS.has(e.tool)) {
+        const title = sessionQuestTitle(await $.session.root())
+        const before = await read($, sessionQuest)
+        const after = applyTaskCall(before, title, e.tool, e as unknown as Record<string, unknown>, result.result)
+        if (after !== before) {
+          await update($, sessionQuest, () => after)
+          await questChanged($, newlyDone(before, after))
+        }
+      }
       return result
     } catch (error) {
       await finish(true)
@@ -281,7 +298,9 @@ export const register: Register = on => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Progress, Svg } = $.ui.resolve(e) as any
     const log = await read($, actions)
-    const currentQuest = await read($, quest)
+    // A quest file with stages wins; otherwise the quest is Claude's own task list for this session.
+    const fileQuest = await read($, quest)
+    const currentQuest = fileQuest?.stages.length ? fileQuest : await read($, sessionQuest)
     const progress = progressFor(await read($, xp))
     const { busy } = await read($, turn)
     const tiredness = await read($, fatigue)
