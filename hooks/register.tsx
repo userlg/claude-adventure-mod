@@ -5,7 +5,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { ActionEntry, HeroClassId, Preview, Quest, Turn } from '../types'
+import type { ActionEntry, BackgroundTask, HeroClassId, Preview, Quest, Turn } from '../types'
 import { actionIcon, actionKindFor } from './action-icons'
 import { formatDuration, summarize, weightColor, weightFor, weightMeter, weightPips } from './actions'
 import { play, setSoundEnabled, SOUNDS, testSound, type Sound } from './audio'
@@ -38,6 +38,7 @@ import {
   type GearSlot,
   type Trophy,
 } from './progression'
+import { addTask, backgroundTaskId, dropStale, endTask, parseNotification, workClock } from './background'
 import { applyTaskCall, sessionQuestTitle, TASK_TOOLS } from './session-tasks'
 import { DEFAULT_QUEST_FILE_NAME, expiredIds, newlyDone, parseQuest, QUEST_FILE_KEY, updateDoneAt } from './quests'
 
@@ -59,6 +60,7 @@ const sessionQuest = atom({ plugin: 'adventure_mod', key: 'sessionQuest' } as co
 const stageDoneAt = atom({ plugin: 'adventure_mod', key: 'stageDoneAt' } as const, {} as Record<string, number>, { shape: 'stage-done-at-1' })
 const heroClass = atom({ plugin: 'adventure_mod', key: 'heroClass' } as const, DEFAULT_HERO_CLASS as HeroClassId, { shape: 'hero-class-1' })
 const hiddenStages = atom({ plugin: 'adventure_mod', key: 'hiddenStages' } as const, [] as string[], { shape: 'hidden-stages-1' })
+const background = atom({ plugin: 'adventure_mod', key: 'background' } as const, [] as BackgroundTask[], { shape: 'background-1' })
 
 // ---------- Emotes and progression ----------
 
@@ -135,8 +137,11 @@ export const register: Register = on => {
     // Atoms are written only when their value changes, so the pane redraws only then.
     $.clock.every(1000, async () => {
       const now = await $.clock.now()
-      const current = await read($, turn)
-      const level: Fatigue = current.busy ? fatigueFor(now - current.startedAt) : 0
+      const tasks = await read($, background)
+      const fresh = dropStale(tasks, now)
+      if (fresh.length !== tasks.length) await update($, background, () => fresh)
+      const work = workClock(await read($, turn), fresh)
+      const level: Fatigue = work.busy ? fatigueFor(now - work.startedAt) : 0
       const previous = await read($, fatigue)
       if (level !== previous) {
         await update($, fatigue, () => level)
@@ -276,6 +281,9 @@ export const register: Register = on => {
       const result = await next(e)
       const failed = result.deny !== undefined || result.isError === true
       await finish(failed)
+      // A shell or monitor left running in the background is tracked until its notification arrives.
+      const taskId = failed ? '' : backgroundTaskId(result.result)
+      if (taskId) await update($, background, list => addTask(list, { id: taskId, label: entry.summary, startedAt }))
       // Claude's own task list becomes the session quest, in any project, with no setup.
       if (!failed && TASK_TOOLS.has(e.tool)) {
         const title = sessionQuestTitle(await $.session.root())
@@ -293,6 +301,21 @@ export const register: Register = on => {
     }
   })
 
+  // A background task's notification reaches the session as a prompt of its own kind.
+  on('prompt.submit', async ($, e, next) => {
+    if (e.origin.kind === 'task-notification') {
+      const { id, status } = parseNotification(e.text)
+      const before = await read($, background)
+      if (before.length > 0) {
+        await update($, background, list => endTask(list, id))
+        const failed = status === 'failed' || status === 'killed'
+        await play($, failed ? 'fail' : 'check', await $.clock.now())
+        $.ui.toast(failed ? '⚠️ A background task failed' : '✅ A background task finished')
+      }
+    }
+    return next(e)
+  })
+
   // ---------- Pane ----------
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
@@ -302,7 +325,8 @@ export const register: Register = on => {
     const fileQuest = await read($, quest)
     const currentQuest = fileQuest?.stages.length ? fileQuest : await read($, sessionQuest)
     const progress = progressFor(await read($, xp))
-    const { busy } = await read($, turn)
+    const tasks = await read($, background)
+    const { busy } = workClock(await read($, turn), tasks)
     const tiredness = await read($, fatigue)
     const scene = await read($, emote)
     const look = await read($, preview)
@@ -320,6 +344,7 @@ export const register: Register = on => {
     const status = scene
       ? scene.title
       : `${busy ? FATIGUE_LABELS[tiredness] : 'Awaiting orders'} · ${nextGoal(progress)}`
+    const backgroundLine = tasks.length > 0 ? `⏳ ${tasks.length} background ${tasks.length === 1 ? 'task' : 'tasks'} running` : ''
     const statusColor = scene?.kind === 'defeat' ? '#e0504a' : scene ? '#f4c542' : undefined
 
     const stages = currentQuest?.stages ?? []
@@ -404,6 +429,19 @@ export const register: Register = on => {
             {folded > 0 && <Text dimColor>{`✓ ${folded} ${folded === 1 ? 'stage' : 'stages'} done`}</Text>}
           </Box>
         </Box>
+        )}
+
+        {tasks.length > 0 && (
+          <Box flexDirection="column">
+            <Text bold>{backgroundLine}</Text>
+            {tasks.map(t => (
+              <Box key={t.id} flexDirection="row" gap={1} alignItems="center" paddingX={1} backgroundColor="#3fa34d22">
+                {Svg ? <Svg source={actionIcon('gear', 'running')} alt="background task" width={18} height={18} /> : <Text>•</Text>}
+                <Text bold>{t.label}</Text>
+                <Text dimColor>…</Text>
+              </Box>
+            ))}
+          </Box>
         )}
 
         <Box flexDirection="column">

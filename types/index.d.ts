@@ -49,6 +49,9 @@ export type Quest = { id: string; title: string; stages: QuestStage[] }
 /** Claude's current turn: the hero's "task". */
 export type Turn = { busy: boolean; startedAt: number; lastToolFailed: boolean }
 
+/** A shell or monitor Claude left running in the background; it ends with its task notification. */
+export type BackgroundTask = { id: string; label: string; startedAt: number }
+
 /** Appearance forced by /adventure-preview, to look at any evolution. */
 export type Preview = { prestige: number; evolution: number; until: number; heroClass?: HeroClassId }
 
@@ -69,6 +72,8 @@ declare module 'claude-code' {
       /** Done stages older than 5 minutes: no longer listed. */
       hiddenStages: Shaped<string[]>
       heroClass: Shaped<HeroClassId>
+      /** Background shells and monitors still running; the hero keeps working while any is. */
+      background: Shaped<BackgroundTask[]>
     }
   }
 }
