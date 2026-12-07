@@ -2,6 +2,17 @@
 
 All notable changes to this mod. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-06
+
+### Added
+
+- Cowboy, the seventh character: lasso, bandana, sheriff vest with a star and a cowboy hat; ranks from Greenhorn to Frontier Legend; trail dust while walking.
+- `AGENTS.md`: a step-by-step install and usage guide for AI agents, with a check and a fallback after every step.
+
+### Changed
+
+- README and the characters screenshot now show seven characters; the agent install prompt points to `AGENTS.md`.
+
 ## [1.1.0] - 2026-12-06
 
 ### Added
