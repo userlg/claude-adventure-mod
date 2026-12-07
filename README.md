@@ -6,7 +6,7 @@
 
 ![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
-![Version](https://img.shields.io/badge/version-1.2.1-3fa34d)
+![Version](https://img.shields.io/badge/version-1.3.0-3fa34d)
 ![Setup](https://img.shields.io/badge/setup-one%20line-6b5bd6)
 [![GitHub](https://img.shields.io/badge/GitHub-userlg%2Fclaude--adventure--mod-181717?logo=github)](https://github.com/userlg/claude-adventure-mod)
 
@@ -46,6 +46,7 @@ Once installed, it works in every project and session. It reacts only to what Cl
 | **Turn outcome** | A victory jump when a turn ends well, a rain cloud when the last tool call failed or was denied. |
 | **Progression** | Levels 1 to 100, a new piece of gear every 20 levels, then prestige: back to level 1 with the gear recolored, up to prestige 50. A medal appears from prestige 1 and shines every 3 minutes. |
 | **Action log** | Every tool call gets an animated pixel icon, a one-line summary, its duration and a weight from 1 (light) to 5 (heavy). |
+| **Background tasks** | A shell or monitor Claude leaves running (`run_in_background`, `Monitor`) is listed under the hero with a running icon. The hero keeps working, and gets tired, until the task's notification arrives. |
 | **Automatic quest** | Claude's own task list (TodoWrite, TaskCreate, TaskUpdate) becomes a checklist titled after the project folder. A JSON quest file can replace it for longer jobs. |
 | **8-bit sounds** | For checks, failures, level ups, cleared stages, evolutions, prestige, victory, defeat and each fatigue step. One command mutes them. |
 
@@ -229,6 +230,7 @@ adventure_mod/
 │   ├── hero-state.ts            # fatigue steps, emotes and their priority
 │   ├── progression.ts           # XP, levels, evolutions, prestige, milestones
 │   ├── session-tasks.ts         # Claude's task list turned into the session quest
+│   ├── background.ts            # background shells and monitors: start, notification, work clock
 │   ├── quests.ts                # quest file parsing, validation, stage timers
 │   ├── medal.ts                 # prestige medal and its shine
 │   ├── actions.ts               # log summaries, action weight, weight meter, durations
@@ -312,6 +314,7 @@ After the install, an agent has nothing else to do: its task list already feeds 
 | The session quest doesn't show while a file is set | A file with stages takes priority. Run `/adventure-quest reset` or empty its `stages`. |
 | A stage gave no XP | XP counts by stage id. A stage that was already done when the session started, or that reuses the id of a done stage, gives none. |
 | Too many sounds | `/adventure-sound off`, or test each one and replace the WAV you don't like. |
+| The hero idles while a long render runs | Only tasks started with `run_in_background` or `Monitor` are tracked. A command Claude waits on in the foreground counts as the busy turn. If a notification never arrives, the task is dropped after 6 hours. |
 | Plain text instead of pixel art | Terminals draw a text version. The full pane needs a surface that draws SVG, such as the desktop app. |
 
 ## Changelog

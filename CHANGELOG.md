@@ -2,6 +2,16 @@
 
 All notable changes to this mod. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-07
+
+### Added
+
+- Background tasks: shells started with `run_in_background` and `Monitor` watches are tracked. They are listed under the hero, the hero keeps walking and gets tired while any runs, and each task leaves the list when its notification arrives (sound and toast).
+
+### Changed
+
+- Fatigue counts from the earliest busy turn or background task, whichever began first.
+
 ## [1.2.1] - 2026-12-07
 
 ### Changed

@@ -73,6 +73,7 @@ You don't need to do anything for the mod to work. It reacts to what you already
 |---|---|
 | Call any tool | A log row with an icon, a summary, a duration and a 1 to 5 weight. Success gives +5 XP. |
 | Work for a long time in one turn | The hero gets tired at 5, 10, 20 and 30 minutes. |
+| Start a command with `run_in_background` or a `Monitor` | A row under the hero while it runs; the hero keeps working until the task's notification arrives. |
 | End a turn | Victory, or defeat if your last tool call failed or was denied. |
 | Plan with `TodoWrite`, `TaskCreate` or `TaskUpdate` | A quest checklist titled `Tasks · <project folder>`. Each stage you mark completed gives +50 XP. |
 
