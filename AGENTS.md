@@ -15,7 +15,7 @@ Facts you can rely on:
 Action: clone the repository into a folder the person chooses. If they don't choose, use `~/mods/adventure_mod`.
 
 ```bash
-git clone <repository-url> ~/mods/adventure_mod
+git clone https://github.com/userlg/claude-adventure-mod.git ~/mods/adventure_mod
 ```
 
 Check: the folder contains `.claude-plugin/plugin.json` and `hooks/register.tsx`.

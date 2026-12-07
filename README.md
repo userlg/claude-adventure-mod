@@ -8,6 +8,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
 ![Version](https://img.shields.io/badge/version-1.2.0-3fa34d)
 ![Setup](https://img.shields.io/badge/setup-one%20line-6b5bd6)
+[![GitHub](https://img.shields.io/badge/GitHub-userlg%2Fclaude--adventure--mod-181717?logo=github)](https://github.com/userlg/claude-adventure-mod)
 
 <img src="docs/screenshots/pane.png" alt="The Adventure pane during a task: a knight at level 37, prestige 3, a task list turned into a quest, and a log of tool calls with weight meters" width="900">
 
@@ -83,7 +84,7 @@ Prestige extras stack on every character: an aura from prestige 1, a halo at 10,
 1. Put the folder anywhere on your disk:
 
    ```bash
-   git clone <repository-url> adventure_mod
+   git clone https://github.com/userlg/claude-adventure-mod.git adventure_mod
    ```
 
 2. Tell Claude Code to load it. Choose one option.
@@ -292,7 +293,7 @@ To review sprites, write a small `npx tsx` script that imports `hero()` and rend
 [AGENTS.md](AGENTS.md) walks an AI agent through the install one step at a time, with a check and a fallback after each step, and explains how to use the mod while working. Paste this into Claude Code:
 
 ```text
-Install the adventure_mod Claude Code mod from <repository-url>.
+Install the adventure_mod Claude Code mod from https://github.com/userlg/claude-adventure-mod.
 Follow AGENTS.md in that repository step by step, run every check, and stop and tell me if a step fails twice.
 ```
 
@@ -317,4 +318,4 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-No license is specified yet, so all rights are reserved by the author. To report a bug or suggest a character, open an issue in this repository.
+No license is specified yet, so all rights are reserved by the author. To report a bug or suggest a character, [open an issue](https://github.com/userlg/claude-adventure-mod/issues).
