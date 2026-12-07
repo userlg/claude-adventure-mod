@@ -6,7 +6,7 @@
 
 ![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
-![Version](https://img.shields.io/badge/version-1.3.0-3fa34d)
+![Version](https://img.shields.io/badge/version-1.3.1-3fa34d)
 ![Setup](https://img.shields.io/badge/setup-one%20line-6b5bd6)
 [![GitHub](https://img.shields.io/badge/GitHub-userlg%2Fclaude--adventure--mod-181717?logo=github)](https://github.com/userlg/claude-adventure-mod)
 
@@ -207,7 +207,7 @@ Write to a temporary file and rename it, so the pane never reads half a file.
 | Prestige | reaching level 100 gives +1 prestige and restarts at level 1, up to prestige 50 |
 | Gear after a prestige | kept, recolored in the previous prestige's material until it is earned again |
 | Fatigue (one busy turn) | 5 min sweating, 10 min tired, 20 min very tired, 30 min exhausted |
-| Victory or defeat | shown at the end of every turn; the sound plays only for turns of 60 seconds or more |
+| Victory or defeat | shown for 7 s at the end of a turn with no background task still running; the sound plays only for turns of 60 seconds or more |
 | Defeat | the last tool call of the turn failed or was denied |
 | Check sound | at most one every 1.5 seconds, so bursts of quick calls stay quiet |
 
