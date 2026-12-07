@@ -14,6 +14,8 @@
 
 </div>
 
+**adventure_mod** is a free, open-source plugin (mod) for Claude Code that turns agentic coding into a pixel-art RPG: a live progress panel, task tracker and XP system for your AI coding agent.
+
 While Claude works, a hero walks beside the chat. Each tool call shows up in a log with an icon, a duration and a weight meter, and Claude's own task list appears as a quest checklist. On a long task the hero starts to sweat, then pants, then drags its feet. A turn ends in a victory jump or, if the last call failed, under a rain cloud. Every successful call earns XP, so over weeks of work the hero levels up, unlocks gear and collects prestige medals.
 
 Once installed, it works in every project and session. It reacts only to what Claude Code already does: tool calls, turns and the task list.
@@ -315,6 +317,10 @@ After the install, an agent has nothing else to do: its task list already feeds 
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+## Keywords
+
+Claude Code plugin, Claude Code mod, Claude Code extension, Anthropic Claude, AI coding agent, agentic coding, agent progress panel, task tracker, quest log, developer productivity, gamification, pixel art, 8-bit, RPG, TypeScript, SVG.
 
 ## License
 
