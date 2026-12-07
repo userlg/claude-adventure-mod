@@ -6,7 +6,7 @@
 
 ![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
-![Version](https://img.shields.io/badge/version-1.2.0-3fa34d)
+![Version](https://img.shields.io/badge/version-1.2.1-3fa34d)
 ![Setup](https://img.shields.io/badge/setup-one%20line-6b5bd6)
 [![GitHub](https://img.shields.io/badge/GitHub-userlg%2Fclaude--adventure--mod-181717?logo=github)](https://github.com/userlg/claude-adventure-mod)
 

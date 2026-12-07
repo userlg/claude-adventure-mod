@@ -2,6 +2,13 @@
 
 All notable changes to this mod. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-07
+
+### Changed
+
+- Sprites respect the system's "reduce motion" setting: they hold a still pose instead of animating.
+- The victory rays blink 2.5 times per second instead of 3.3, under the 3-flashes-per-second limit.
+
 ## [1.2.0] - 2026-12-06
 
 ### Added
