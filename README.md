@@ -6,7 +6,7 @@
 
 ![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
-![Version](https://img.shields.io/badge/version-1.1.0-3fa34d)
+![Version](https://img.shields.io/badge/version-1.2.0-3fa34d)
 ![Setup](https://img.shields.io/badge/setup-one%20line-6b5bd6)
 
 <img src="docs/screenshots/pane.png" alt="The Adventure pane during a task: a knight at level 37, prestige 3, a task list turned into a quest, and a log of tool calls with weight meters" width="900">
@@ -50,9 +50,9 @@ Once installed, it works in every project and session. It reacts only to what Cl
 
 ## Characters
 
-Choose one with `/adventure-hero <id>`. The choice is saved, and all six share the same level, XP and prestige.
+Choose one with `/adventure-hero <id>`. The choice is saved, and all seven share the same level, XP and prestige.
 
-<img src="docs/screenshots/heroes.png" alt="The six characters fully geared: adventurer, explorer, knight, farmer, king and mage" width="900">
+<img src="docs/screenshots/heroes.png" alt="The seven characters fully geared: adventurer, explorer, knight, farmer, king, mage and cowboy" width="900">
 
 | id | Look | Gear at levels 20 / 40 / 60 / 80 | Ranks (evolution 0 to 4) | Ambient touch |
 |---|---|---|---|---|
@@ -62,6 +62,7 @@ Choose one with `/adventure-hero <id>`. The choice is saved, and all six share t
 | `farmer` | Green shirt, ginger beard | Pitchfork, harvest basket, overalls, straw hat | Sprout, Tiller, Harvester, Harvestmaster, Earthkeeper | Falling leaf and seed |
 | `king` | Royal purple, grey beard | Scepter, royal orb, ermine mantle, crown | Heir, Duke, Regent, Sovereign, High King | Gold sparkles |
 | `mage` | Deep hood, white beard | Crystal staff, floating spellbook, starry mantle, wizard hat | Apprentice, Adept, Arcanist, Archmage, Starcaller | Rising arcane motes |
+| `cowboy` | Teal shirt, jeans | Lasso, bandana, sheriff vest with star, cowboy hat | Greenhorn, Wrangler, Deputy, Sheriff, Frontier Legend | Trail dust while walking |
 
 <img src="docs/screenshots/progression.png" alt="The adventurer at levels 1, 20, 40, 60 and 80, and the mage at prestige 1, 10, 20, 30, 40 and 50" width="900">
 
@@ -125,7 +126,7 @@ An interactive session watches the folder and reloads the mod when its files cha
 | Command | What it does |
 |---|---|
 | `/adventure` | Opens the Adventure pane. |
-| `/adventure-hero [id]` | Picks a character: `adventurer`, `explorer`, `knight`, `farmer`, `king` or `mage`. Without an id it shows the current one. |
+| `/adventure-hero [id]` | Picks a character: `adventurer`, `explorer`, `knight`, `farmer`, `king`, `mage` or `cowboy`. Without an id it shows the current one. |
 | `/adventure-preview <prestige> <evolution> [id]` | Shows any look for 30 seconds and plays its celebration, for example `/adventure-preview 12 4 mage` (prestige 0 to 50, evolution 0 to 4). Without arguments it ends the preview. |
 | `/adventure-sound on` / `off` | Turns sound effects on or off. |
 | `/adventure-sound test [name]` | Plays one sound, waits for it and reports how it played. Names: `check`, `fail`, `level_up`, `stage_clear`, `evolution`, `prestige`, `victory`, `defeat`, `sweat`, `tired`, `panting`, `exhausted`. |
@@ -220,7 +221,7 @@ adventure_mod/
 ├── hooks/
 │   ├── hooks.json               # points the engine at register.tsx
 │   ├── register.tsx             # wiring: events, commands, timers, the pane
-│   ├── heroes.ts                # the six characters as data: palette, head, gear, ranks, ambient
+│   ├── heroes.ts                # the seven characters as data: palette, head, gear, ranks, ambient
 │   ├── hero.ts                  # sprite engine: any character in any pose, cached
 │   ├── hero-state.ts            # fatigue steps, emotes and their priority
 │   ├── progression.ts           # XP, levels, evolutions, prestige, milestones
@@ -288,20 +289,14 @@ To review sprites, write a small `npx tsx` script that imports `hero()` and rend
 
 ## Installing with a Claude agent
 
-Paste this into Claude Code after replacing the path and the repository URL:
+[AGENTS.md](AGENTS.md) walks an AI agent through the install one step at a time, with a check and a fallback after each step, and explains how to use the mod while working. Paste this into Claude Code:
 
 ```text
-Install the adventure_mod Claude Code mod for me:
-1. Clone <repository-url> into C:/Users/me/mods/adventure_mod (create the parent folder if needed).
-2. Read ~/.claude/settings.json and add "CLAUDE_CODE_PLUGIN_DIRS": "C:/Users/me/mods/adventure_mod"
-   to its "env" block, keeping every other setting. If CLAUDE_CODE_PLUGIN_DIRS already has a value,
-   append the new folder with the platform's path separator (";" on Windows, ":" elsewhere).
-   Use forward slashes in the path. Back up settings.json first and check the result is valid JSON.
-3. Run `claude plugin validate C:/Users/me/mods/adventure_mod` and show me the result.
-4. Tell me to start a new session, then run /adventure, /adventure-hero and /adventure-sound test.
+Install the adventure_mod Claude Code mod from <repository-url>.
+Follow AGENTS.md in that repository step by step, run every check, and stop and tell me if a step fails twice.
 ```
 
-After that, an agent has nothing to do: its task list already feeds the quest. Only long jobs that span sessions need the [quest file](#2-a-quest-file-optional).
+After the install, an agent has nothing else to do: its task list already feeds the quest. Only jobs that span sessions need the [quest file](#2-a-quest-file-optional).
 
 ## Troubleshooting
 
