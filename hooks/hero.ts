@@ -146,7 +146,7 @@ function css(fatigue: Fatigue): string {
     // celebrate / victory: crouch (anticipation), stretch into a jump, land; flash on start
     '.jp{transform-origin:50% 100%;animation:jp .9s ease-out infinite}' +
     '@keyframes jp{0%{transform:scale(1.08,.88)}25%{transform:translateY(-2px) scale(.94,1.08)}50%,100%{transform:none}}' +
-    '.ry{animation:ry .3s steps(1) infinite}@keyframes ry{50%{opacity:0}}' +
+    '.ry{animation:ry .4s steps(1) infinite}@keyframes ry{50%{opacity:0}}' +
     '.fl{opacity:0;animation:fl .6s ease-out 1}@keyframes fl{0%{opacity:.9}100%{opacity:0}}' +
     // defeat: slow sway under a raincloud
     '.sy{animation:sy 1.4s steps(1) infinite}@keyframes sy{50%{transform:translateX(1px)}}' +

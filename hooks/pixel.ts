@@ -25,10 +25,16 @@ export function dots(points: readonly Point[], color: string): string {
   return points.map(([x, y]) => dot(x, y, color)).join('')
 }
 
+/**
+ * With the system's "reduce motion" setting on, every sprite holds its still pose. It goes last so it wins
+ * over each sprite's own rules; pieces that start hidden (blinks, flashes, dust) stay hidden.
+ */
+const REDUCED_MOTION = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
+
 export function svg(width: number, height: number, css: string, body: string): string {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges">` +
-    `<style>${css}</style>${body}</svg>`
+    `<style>${css}${css ? REDUCED_MOTION : ''}</style>${body}</svg>`
   )
 }
 
