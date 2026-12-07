@@ -28,11 +28,13 @@ export function fatigueFor(busyMs: number): Fatigue {
 export const EMOTE_DURATION_MS: Record<EmoteKind, number> = {
   prestige: 7000,
   evolution: 5000,
-  victory: 3000,
-  defeat: 3000,
+  // The sound starts a second or two late (PowerShell), so the pose has to outlast it.
+  levelup: 6000,
+  victory: 7000,
+  defeat: 7000,
 }
 
-const EMOTE_PRIORITY: Record<EmoteKind, number> = { prestige: 3, evolution: 2, victory: 1, defeat: 1 }
+const EMOTE_PRIORITY: Record<EmoteKind, number> = { prestige: 3, evolution: 2, levelup: 1, victory: 1, defeat: 1 }
 
 /** A new emote replaces the current one unless the current one is still showing and matters more. */
 export function shouldReplace(current: Emote | null, next: EmoteKind, now: number): boolean {
@@ -44,7 +46,7 @@ export type HeroPose = 'idle' | 'walk' | 'celebrate' | 'victory' | 'defeat'
 
 /** Priority: emote > working (walk) > idle. */
 export function poseFor(busy: boolean, emote: Emote | null): HeroPose {
-  if (emote) return emote.kind === 'victory' ? 'victory' : emote.kind === 'defeat' ? 'defeat' : 'celebrate'
+  if (emote) return emote.kind === 'victory' || emote.kind === 'levelup' ? 'victory' : emote.kind === 'defeat' ? 'defeat' : 'celebrate'
   return busy ? 'walk' : 'idle'
 }
 

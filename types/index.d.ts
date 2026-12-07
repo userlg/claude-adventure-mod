@@ -17,7 +17,7 @@ export type Trophy = 'gear1' | 'gear2' | 'gear3' | 'gear4' | 'medal'
 /** The selectable characters; all share levels, fatigue, prestige and sounds. */
 export type HeroClassId = 'adventurer' | 'explorer' | 'knight' | 'farmer' | 'king' | 'mage' | 'cowboy'
 
-export type EmoteKind = 'prestige' | 'evolution' | 'victory' | 'defeat'
+export type EmoteKind = 'prestige' | 'evolution' | 'levelup' | 'victory' | 'defeat'
 
 /** A short scene that overrides the base state until `until` (ms of $.clock.now()). */
 export type Emote = {

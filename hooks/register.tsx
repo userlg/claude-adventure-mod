@@ -91,6 +91,7 @@ async function gainXp($: EngineInterface, points: number) {
     const piece = HERO_CLASSES[await read($, heroClass)].gear[milestone.slot - 1]!
     await celebrate($, 'evolution', `⚔️ Evolution: ${piece.unlocked}`, `gear${milestone.slot}`)
   } else {
+    await showEmote($, 'levelup', `⭐ Level ${milestone.level}!`)
     await play($, 'level_up', await $.clock.now())
     $.ui.toast(`⭐ Level ${milestone.level}!`)
   }
@@ -245,6 +246,8 @@ export const register: Register = on => {
       await update($, turn, () => ({ busy: true, startedAt: now, lastToolFailed: false }))
     } else if (!busy && current.busy) {
       await update($, turn, () => IDLE_TURN)
+      // With a background task still running the work is not over: no victory yet, the hero keeps walking.
+      if ((await read($, background)).length > 0) return next(e)
       const outcome = outcomeEmote(current.lastToolFailed, now)
       const longTask = now - current.startedAt >= VICTORY_SOUND_MIN_TASK_MS
       if ((await showEmote($, outcome.kind, outcome.title)) && longTask) await play($, outcome.kind as Sound, now)
@@ -338,9 +341,10 @@ export const register: Register = on => {
       : { prestige: progress.prestige, evolution: progress.evolution, heroClass: chosenClass }
     const ranks = HERO_CLASSES[appearance.heroClass].ranks
     const pose = poseFor(busy, scene)
-    const celebrating = scene?.kind === 'prestige' || scene?.kind === 'evolution'
+    // Every happy emote (also a level up or a victory) makes the hero bigger and drops confetti, so nobody misses it.
+    const celebrating = !!scene && scene.kind !== 'defeat'
     const rankColor = appearance.prestige > 0 ? material(appearance.prestige).M : '#3fa34d'
-    const heroWidth = celebrating ? 80 : 64
+    const heroWidth = celebrating ? 88 : 64
     const status = scene
       ? scene.title
       : `${busy ? FATIGUE_LABELS[tiredness] : 'Awaiting orders'} · ${nextGoal(progress)}`
