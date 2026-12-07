@@ -312,8 +312,11 @@ export const register: Register = on => {
       if (before.length > 0) {
         await update($, background, list => endTask(list, id))
         const failed = status === 'failed' || status === 'killed'
-        await play($, failed ? 'fail' : 'check', await $.clock.now())
-        $.ui.toast(failed ? '⚠️ A background task failed' : '✅ A background task finished')
+        // Its end is celebrated like a task of its own: pose and sound together.
+        const kind = failed ? 'defeat' : 'victory'
+        const title = failed ? 'A background task failed' : 'Background task complete!'
+        if (await showEmote($, kind, title)) await play($, kind, await $.clock.now())
+        $.ui.toast(failed ? `⚠️ ${title}` : `✅ ${title}`)
       }
     }
     return next(e)

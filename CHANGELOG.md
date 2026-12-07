@@ -7,6 +7,7 @@ All notable changes to this mod. Versions follow [Semantic Versioning](https://s
 ### Fixed
 
 - The victory and defeat poses last 7 s instead of 3, so they are still on screen when the delayed sound is heard.
+- A finished background task now shows the victory (or defeat) pose with its sound; before, it only played a sound.
 - Reaching a new level now shows the celebration pose, not only its sound and toast.
 - Victory and level up make the hero bigger and drop confetti, like evolution and prestige.
 - No victory or defeat while a background task is still running: the hero keeps walking until the work is really over.
