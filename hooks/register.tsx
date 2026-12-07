@@ -377,12 +377,15 @@ export const register: Register = on => {
       <Box flexDirection="column" gap={1}>
         <Box position="relative" flexDirection="row" gap={1} alignItems="center">
           {Svg ? (
-            <Svg
-              source={hero(appearance, { pose, fatigue: busy ? tiredness : 0, ...(scene?.trophy ? { trophy: scene.trophy } : {}) })}
-              alt={`${ranks[appearance.evolution]}, prestige ${appearance.prestige}`}
-              width={heroWidth}
-              height={Math.round((heroWidth * HERO_HEIGHT) / HERO_WIDTH)}
-            />
+            // Keyed by pose and named after it, so the app draws a fresh image instead of keeping the walking one.
+            <Box key={`hero-${pose}`}>
+              <Svg
+                source={hero(appearance, { pose, fatigue: busy ? tiredness : 0, ...(scene?.trophy ? { trophy: scene.trophy } : {}) })}
+                alt={`${ranks[appearance.evolution]}, prestige ${appearance.prestige}, ${pose}`}
+                width={heroWidth}
+                height={Math.round((heroWidth * HERO_HEIGHT) / HERO_WIDTH)}
+              />
+            </Box>
           ) : (
             <Text>{textHero}</Text>
           )}

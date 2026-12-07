@@ -6,7 +6,7 @@
 
 ![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
-![Version](https://img.shields.io/badge/version-1.3.3-3fa34d)
+![Version](https://img.shields.io/badge/version-1.3.4-3fa34d)
 ![Setup](https://img.shields.io/badge/setup-one%20line-6b5bd6)
 [![GitHub](https://img.shields.io/badge/GitHub-userlg%2Fclaude--adventure--mod-181717?logo=github)](https://github.com/userlg/claude-adventure-mod)
 
@@ -272,6 +272,9 @@ Stack: TypeScript 5 and JSX, compiled by Claude Code. The mod runs in the engine
 The engine writes the API types into `.claude-plugin/types/` the first time it loads the mod (git ignores that folder). Then:
 
 ```bash
+# run the pane tests
+claude plugin test .
+
 # type check
 npx -y -p typescript@5 tsc -p . --noEmit
 

@@ -2,6 +2,16 @@
 
 All notable changes to this mod. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.4] - 2026-12-07
+
+### Fixed
+
+- The hero image is rebuilt on every pose change, for apps that kept showing the walking image during a victory.
+
+### Added
+
+- A pane test (`claude plugin test .`): a long turn must end with the victory pose on the open pane.
+
 ## [1.3.3] - 2026-12-07
 
 ### Added
