@@ -8,7 +8,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { ActionEntry, BackgroundTask, HeroClassId, Preview, Quest, Turn } from '../types'
 import { actionIcon, actionKindFor } from './action-icons'
 import { formatDuration, summarize, weightColor, weightFor, weightMeter, weightPips } from './actions'
-import { note, play, setSoundEnabled, soundLog, SOUNDS, testSound, type Sound } from './audio'
+import { note, play, setQuietSession, setSoundEnabled, soundLog, SOUNDS, testSound, type Sound } from './audio'
 import { confetti, hero, HERO_HEIGHT, HERO_WIDTH, material, type Appearance } from './hero'
 import { DEFAULT_HERO_CLASS, HERO_CLASS_IDS, HERO_CLASSES, isHeroClassId } from './heroes'
 import {
@@ -291,7 +291,11 @@ export const register: Register = on => {
       await finish(failed)
       // A shell or monitor left running in the background is tracked until its notification arrives.
       const taskId = failed ? '' : backgroundTaskId(result.result)
-      if (taskId) await update($, background, list => addTask(list, { id: taskId, label: entry.summary, startedAt }))
+      if (taskId) {
+        await update($, background, list => addTask(list, { id: taskId, label: entry.summary, startedAt, actionId: entry.id }))
+        // Its log row stays running: the call answered, the work did not end.
+        await update($, actions, list => list.map(a => (a.id === entry.id ? { ...a, finishedAt: null, status: 'running' as const } : a)))
+      }
       // Claude's own task list becomes the session quest, in any project, with no setup.
       if (!failed && TASK_TOOLS.has(e.tool)) {
         const title = sessionQuestTitle(await $.session.root())
@@ -311,12 +315,25 @@ export const register: Register = on => {
 
   // A background task's notification reaches the session as a prompt of its own kind.
   on('prompt.submit', async ($, e, next) => {
+    // The app wraps a scheduled task's prompt in this tag; /loop does not. Someone typing there unmutes it.
+    if (e.text.trimStart().startsWith('<scheduled-task ')) await setQuietSession($, true)
+    else if (e.origin.kind === 'composer' || e.origin.kind === 'bridge') await setQuietSession($, false)
     if (e.origin.kind === 'task-notification') {
       const { id, status } = parseNotification(e.text)
       const before = await read($, background)
       if (before.length > 0) {
-        await update($, background, list => endTask(list, id))
+        const after = endTask(before, id)
+        await update($, background, () => after)
         const failed = status === 'failed' || status === 'killed'
+        const ended = before.find(t => !after.some(a => a.id === t.id))
+        const finishedAt = await $.clock.now()
+        await update($, actions, list =>
+          list.map(a =>
+            a.id === ended?.actionId
+              ? { ...a, finishedAt, weight: weightFor(a.kind, finishedAt - a.startedAt), status: failed ? ('failed' as const) : ('done' as const) }
+              : a,
+          ),
+        )
         // Its end is celebrated like a task of its own: pose and sound together.
         const kind = failed ? 'defeat' : 'victory'
         const title = failed ? 'A background task failed' : 'Background task complete!'

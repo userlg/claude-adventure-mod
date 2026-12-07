@@ -2,6 +2,18 @@
 
 All notable changes to this mod. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.5] - 2026-12-07
+
+### Fixed
+
+- Scheduled tasks no longer make sounds: they run with nobody watching their pane, so their victory was heard with no animation anywhere. Typing in such a session turns its sound back on.
+- A background command's log row stays running until it ends and then shows its real duration (before, it showed the seconds it took to start).
+- The flash at the start of a celebration now lights up the hero itself instead of drawing a white square.
+
+### Changed
+
+- `/adventure-sound log` keeps 100 entries and says which session each one came from.
+
 ## [1.3.4] - 2026-12-07
 
 ### Fixed

@@ -6,7 +6,7 @@
 
 ![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
-![Version](https://img.shields.io/badge/version-1.3.4-3fa34d)
+![Version](https://img.shields.io/badge/version-1.3.5-3fa34d)
 ![Setup](https://img.shields.io/badge/setup-one%20line-6b5bd6)
 [![GitHub](https://img.shields.io/badge/GitHub-userlg%2Fclaude--adventure--mod-181717?logo=github)](https://github.com/userlg/claude-adventure-mod)
 
@@ -133,7 +133,7 @@ An interactive session watches the folder and reloads the mod when its files cha
 | `/adventure-hero [id]` | Picks a character: `adventurer`, `explorer`, `knight`, `farmer`, `king`, `mage` or `cowboy`. Without an id it shows the current one. |
 | `/adventure-preview <prestige> <evolution> [id]` | Shows any look for 30 seconds and plays its celebration, for example `/adventure-preview 12 4 mage` (prestige 0 to 50, evolution 0 to 4). Without arguments it ends the preview. |
 | `/adventure-sound on` / `off` | Turns sound effects on or off. |
-| `/adventure-sound log` | The last 20 poses and sounds with what happened to each, to track a celebration without sound. |
+| `/adventure-sound log` | The last 100 poses and sounds, with their session and what happened to each, to track a sound or celebration that does not match the pane. |
 | `/adventure-sound test [name]` | Plays one sound, waits for it and reports how it played. Names: `check`, `fail`, `level_up`, `stage_clear`, `evolution`, `prestige`, `victory`, `defeat`, `sweat`, `tired`, `panting`, `exhausted`. |
 | `/adventure-quest [path \| reset]` | Shows the quest file in use, sets another one, or goes back to the default with `reset`. |
 
@@ -211,6 +211,7 @@ Write to a temporary file and rename it, so the pane never reads half a file.
 | Victory or defeat | pose and sound together, for 7 s, at the end of a turn of 15 seconds or more with no background task still running; shorter turns end quietly |
 | Defeat | the last tool call of the turn failed or was denied |
 | Check sound | at most one every 1.5 seconds, so bursts of quick calls stay quiet |
+| Scheduled tasks | silent, until someone types in that session |
 
 **Action weight.** Each tool kind has a base weight: reading or searching 1, editing or shell 2, voice 3, video editing or a subagent 4. Calls past 30 seconds, 2 minutes and 10 minutes add 1 each, up to 5. The meter runs from grey through green, yellow and orange to red.
 

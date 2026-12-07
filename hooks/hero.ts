@@ -143,11 +143,11 @@ function css(fatigue: Fatigue): string {
     '.dr{transform:translateY(1px)}' +
     `.sw{animation:sw ${sweat}s linear infinite}@keyframes sw{to{transform:translateY(3px);opacity:0}}` +
     '.pf{animation:pf .7s steps(1) infinite}@keyframes pf{50%{opacity:0}}' +
-    // celebrate / victory: crouch (anticipation), stretch into a jump, land; flash on start
+    // celebrate / victory: crouch (anticipation), stretch into a jump, land; the sprite glows on start
     '.jp{transform-origin:50% 100%;animation:jp .9s ease-out infinite}' +
     '@keyframes jp{0%{transform:scale(1.08,.88)}25%{transform:translateY(-2px) scale(.94,1.08)}50%,100%{transform:none}}' +
     '.ry{animation:ry .4s steps(1) infinite}@keyframes ry{50%{opacity:0}}' +
-    '.fl{opacity:0;animation:fl .6s ease-out 1}@keyframes fl{0%{opacity:.9}100%{opacity:0}}' +
+    '.fl{animation:fl .45s ease-out 1}@keyframes fl{0%{filter:brightness(1.8)}100%{filter:none}}' +
     // defeat: slow sway under a raincloud
     '.sy{animation:sy 1.4s steps(1) infinite}@keyframes sy{50%{transform:translateX(1px)}}' +
     '.rn{animation:rn .8s linear infinite}@keyframes rn{to{transform:translateY(4px);opacity:0}}' +
@@ -258,9 +258,8 @@ function drawHero(a: Appearance, { pose, fatigue, trophy }: HeroOptions): string
     const trophyMap = trophy === 'medal' ? MEDAL_TROPHY : piece?.trophy
     const raisedMaterial = piece ? (pieceMaterial(Number(trophy!.slice(4)), piece, { ...a, evolution: GEAR_COUNT }) ?? material(a.prestige)) : material(a.prestige)
     const raised = trophyMap ? pixels(trophyMap, { ...palette, ...raisedMaterial }, 5, 0) : ''
-    scene =
-      group('jp', back + body + legs(STANDING) + dots(ARMS_UP, skin.T!) + dots(HANDS_UP, skin.s!) + headGroup + raised + group('ry', dots(RAYS, BASE.w!))) +
-      `<rect class="fl" x="0" y="0" width="${HERO_WIDTH}" height="${HERO_HEIGHT}" fill="#fff"/>`
+    const jumper = back + body + legs(STANDING) + dots(ARMS_UP, skin.T!) + dots(HANDS_UP, skin.s!) + headGroup + raised + group('ry', dots(RAYS, BASE.w!))
+    scene = group('fl', group('jp', jumper))
   } else if (pose === 'defeat') {
     const limpHands: Point[] = [[12, 16], ...(leftHeld ? [] : [[3, 16] as Point])]
     scene =
