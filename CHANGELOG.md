@@ -2,6 +2,12 @@
 
 All notable changes to this mod. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.2] - 2026-12-07
+
+### Fixed
+
+- The end of a turn no longer celebrates in silence: the pose and its sound now always come together. Turns under 15 seconds end with neither (before, turns under 60 seconds showed the pose without the sound).
+
 ## [1.3.1] - 2026-12-07
 
 ### Fixed
