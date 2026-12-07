@@ -57,5 +57,5 @@ export function outcomeEmote(lastToolFailed: boolean, now: number): Emote {
     : { kind: 'victory', title: 'Task complete!', until: now + EMOTE_DURATION_MS.victory }
 }
 
-/** Victory sounds only after a task long enough to deserve one, so quick turns stay quiet. */
-export const VICTORY_SOUND_MIN_TASK_MS = 60_000
+/** A turn shorter than this ends with no celebration at all: pose and sound always come together. */
+export const CELEBRATION_MIN_TASK_MS = 15_000

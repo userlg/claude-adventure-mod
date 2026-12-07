@@ -19,7 +19,7 @@ import {
   outcomeEmote,
   poseFor,
   shouldReplace,
-  VICTORY_SOUND_MIN_TASK_MS,
+  CELEBRATION_MIN_TASK_MS,
   type Emote,
   type EmoteKind,
   type Fatigue,
@@ -248,9 +248,9 @@ export const register: Register = on => {
       await update($, turn, () => IDLE_TURN)
       // With a background task still running the work is not over: no victory yet, the hero keeps walking.
       if ((await read($, background)).length > 0) return next(e)
+      if (now - current.startedAt < CELEBRATION_MIN_TASK_MS) return next(e)
       const outcome = outcomeEmote(current.lastToolFailed, now)
-      const longTask = now - current.startedAt >= VICTORY_SOUND_MIN_TASK_MS
-      if ((await showEmote($, outcome.kind, outcome.title)) && longTask) await play($, outcome.kind as Sound, now)
+      if (await showEmote($, outcome.kind, outcome.title)) await play($, outcome.kind as Sound, now)
     }
     return next(e)
   })
