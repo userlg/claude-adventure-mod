@@ -2,6 +2,12 @@
 
 All notable changes to this mod. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.3] - 2026-12-07
+
+### Added
+
+- `/adventure-sound log`: the last 20 poses and sounds with their outcome (shown, played, muted or failed and why), to diagnose a celebration without sound.
+
 ## [1.3.2] - 2026-12-07
 
 ### Fixed

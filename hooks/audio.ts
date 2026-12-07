@@ -27,6 +27,26 @@ const CHECK_TAKES = 3
 const CHECK_MIN_GAP_MS = 1500
 const SOUND_ENABLED_KEY = 'sound-enabled'
 
+// A short diary of poses and sounds (checks left out), read with /adventure-sound log: when a
+// celebration is heard but not seen, or seen but not heard, it says what the mod did and what happened.
+const LOG_KEY = 'sound-log'
+const LOG_LIMIT = 20
+type LogEntry = { at: number; what: string; outcome: string }
+
+export async function note($: EngineInterface, what: string, outcome: string): Promise<void> {
+  const saved = await $.store.get(LOG_KEY)
+  const list = Array.isArray(saved) ? (saved as LogEntry[]) : []
+  await $.store.set(LOG_KEY, [...list, { at: await $.clock.now(), what, outcome }].slice(-LOG_LIMIT))
+}
+
+export async function soundLog($: EngineInterface): Promise<string> {
+  const saved = await $.store.get(LOG_KEY)
+  const list = Array.isArray(saved) ? (saved as LogEntry[]) : []
+  if (list.length === 0) return 'No poses or sounds recorded yet.'
+  const now = await $.clock.now()
+  return list.map(e => `${Math.round((now - e.at) / 1000)}s ago · ${e.what} · ${e.outcome}`).join('\n')
+}
+
 let lastCheckAt = 0
 let lastCheckTake = 0
 let warnedOnce = false
@@ -73,18 +93,22 @@ export async function testSound($: EngineInterface, sound: Sound = 'level_up'): 
 
 /** Plays a sound without waiting for it. `force` ignores the mute (used by /adventure-sound test). */
 export async function play($: EngineInterface, sound: Sound, now: number, force = false): Promise<void> {
-  if (!force && !(await isSoundEnabled($))) return
+  const diary = (outcome: string) => (sound === 'check' ? Promise.resolve() : note($, `sound ${sound}`, outcome))
+  if (!force && !(await isSoundEnabled($))) return diary('muted')
   if (sound === 'check') {
     if (now - lastCheckAt < CHECK_MIN_GAP_MS) return
     lastCheckAt = now
   }
   const file = fileFor(sound)
   const path = `${$.plugin.root}/sounds/${file}.wav`.replace(/\//g, '\\')
+  await diary('started')
   void playWithWindowsPlayer($, path)
-    .then(result => {
+    .then(async result => {
       if (result.exitCode !== 0) throw new Error(result.stderr.trim() || `exit ${result.exitCode}`)
+      await diary(`played in ${(await $.clock.now()) - now} ms`)
     })
     .catch(async (error: unknown) => {
+      await diary(`Windows player failed: ${String(error).slice(0, 120)}`)
       try {
         await $.audio.play({ asset: `sounds/${file}.wav` })
       } catch {

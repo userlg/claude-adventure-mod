@@ -6,7 +6,7 @@
 
 ![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
-![Version](https://img.shields.io/badge/version-1.3.2-3fa34d)
+![Version](https://img.shields.io/badge/version-1.3.3-3fa34d)
 ![Setup](https://img.shields.io/badge/setup-one%20line-6b5bd6)
 [![GitHub](https://img.shields.io/badge/GitHub-userlg%2Fclaude--adventure--mod-181717?logo=github)](https://github.com/userlg/claude-adventure-mod)
 
@@ -133,6 +133,7 @@ An interactive session watches the folder and reloads the mod when its files cha
 | `/adventure-hero [id]` | Picks a character: `adventurer`, `explorer`, `knight`, `farmer`, `king`, `mage` or `cowboy`. Without an id it shows the current one. |
 | `/adventure-preview <prestige> <evolution> [id]` | Shows any look for 30 seconds and plays its celebration, for example `/adventure-preview 12 4 mage` (prestige 0 to 50, evolution 0 to 4). Without arguments it ends the preview. |
 | `/adventure-sound on` / `off` | Turns sound effects on or off. |
+| `/adventure-sound log` | The last 20 poses and sounds with what happened to each, to track a celebration without sound. |
 | `/adventure-sound test [name]` | Plays one sound, waits for it and reports how it played. Names: `check`, `fail`, `level_up`, `stage_clear`, `evolution`, `prestige`, `victory`, `defeat`, `sweat`, `tired`, `panting`, `exhausted`. |
 | `/adventure-quest [path \| reset]` | Shows the quest file in use, sets another one, or goes back to the default with `reset`. |
 

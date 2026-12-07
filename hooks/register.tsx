@@ -8,7 +8,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { ActionEntry, BackgroundTask, HeroClassId, Preview, Quest, Turn } from '../types'
 import { actionIcon, actionKindFor } from './action-icons'
 import { formatDuration, summarize, weightColor, weightFor, weightMeter, weightPips } from './actions'
-import { play, setSoundEnabled, SOUNDS, testSound, type Sound } from './audio'
+import { note, play, setSoundEnabled, soundLog, SOUNDS, testSound, type Sound } from './audio'
 import { confetti, hero, HERO_HEIGHT, HERO_WIDTH, material, type Appearance } from './hero'
 import { DEFAULT_HERO_CLASS, HERO_CLASS_IDS, HERO_CLASSES, isHeroClassId } from './heroes'
 import {
@@ -66,7 +66,11 @@ const background = atom({ plugin: 'adventure_mod', key: 'background' } as const,
 
 async function showEmote($: EngineInterface, kind: EmoteKind, title: string, trophy?: Trophy): Promise<boolean> {
   const now = await $.clock.now()
-  if (!shouldReplace(await read($, emote), kind, now)) return false
+  if (!shouldReplace(await read($, emote), kind, now)) {
+    await note($, `pose ${kind}`, 'skipped: a more important pose is showing')
+    return false
+  }
+  await note($, `pose ${kind}`, `shown: ${title}`)
   const next: Emote = { kind, title, until: now + EMOTE_DURATION_MS[kind], ...(trophy ? { trophy } : {}) }
   await update($, emote, () => next)
   return true
@@ -128,7 +132,7 @@ export const register: Register = on => {
     await $.command.register({ name: 'adventure-hero', description: `Choose your hero: /adventure-hero ${HERO_CLASS_IDS.join(' | ')}` })
     const chosen = await $.store.get(HERO_CLASS_KEY)
     if (isHeroClassId(chosen)) await update($, heroClass, () => chosen)
-    await $.command.register({ name: 'adventure-sound', description: 'Sound effects: /adventure-sound on | off | test [sound name]' })
+    await $.command.register({ name: 'adventure-sound', description: 'Sound effects: /adventure-sound on | off | log | test [sound name]' })
     await $.command.register({ name: 'adventure-quest', description: 'Quest file: /adventure-quest shows it, /adventure-quest <path> sets it, /adventure-quest reset' })
     const saved = Number((await $.store.get('xp')) ?? 0)
     await update($, xp, current => Math.max(current, Number.isFinite(saved) ? saved : 0))
@@ -229,12 +233,13 @@ export const register: Register = on => {
       await setSoundEnabled($, choice === 'on')
       return { text: `Sound ${choice}.` }
     }
+    if (choice === 'log') return { text: await soundLog($) }
     const [verb, name = 'level_up'] = choice.split(/\s+/)
     if (verb === 'test') {
       if (!SOUNDS.includes(name as Sound)) return { text: `Unknown sound. Try one of: ${SOUNDS.join(', ')}` }
       return { text: await testSound($, name as Sound) }
     }
-    return { text: `Usage: /adventure-sound on | off | test [${SOUNDS.join(' | ')}]` }
+    return { text: `Usage: /adventure-sound on | off | log | test [${SOUNDS.join(' | ')}]` }
   })
 
   // A "task" is one busy turn: it starts when Claude gets to work and ends when it goes idle.
