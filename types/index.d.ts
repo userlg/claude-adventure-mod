@@ -15,7 +15,7 @@ export type Fatigue = 0 | 1 | 2 | 3 | 4
 export type Trophy = 'gear1' | 'gear2' | 'gear3' | 'gear4' | 'medal'
 
 /** The selectable characters; all share levels, fatigue, prestige and sounds. */
-export type HeroClassId = 'adventurer' | 'explorer' | 'knight' | 'farmer' | 'king' | 'mage'
+export type HeroClassId = 'adventurer' | 'explorer' | 'knight' | 'farmer' | 'king' | 'mage' | 'cowboy'
 
 export type EmoteKind = 'prestige' | 'evolution' | 'victory' | 'defeat'
 

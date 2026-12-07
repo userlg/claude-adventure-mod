@@ -155,6 +155,48 @@ const explorer: HeroClass = {
   ],
 }
 
+const cowboy: HeroClass = {
+  id: 'cowboy',
+  name: 'Cowboy',
+  ranks: ['Greenhorn', 'Wrangler', 'Deputy', 'Sheriff', 'Frontier Legend'],
+  palette: { s: '#e9b48e', h: '#5a3620', t: '#3f8f8a', T: '#2c6662', j: '#3f5f8f', b: '#5a3a22' },
+  head: 'hair',
+  beard: false,
+  ambient: 'dust',
+  gear: [
+    {
+      name: 'Lasso',
+      unlocked: 'Lasso unlocked! Nothing gets away now',
+      base: { M: '#d8b878', N: '#9a7440' },
+      parts: [{ layer: 'right', map: ['.MMM.', 'M...M', 'M...M', '.MNM.', '..N..', '..N..'], x: 10, y: 10 }],
+      trophy: ['.MMM..', 'M...M.', '.MNM..', '..N...'],
+    },
+    {
+      name: 'Bandana',
+      unlocked: 'Bandana unlocked! Ready for the dust',
+      base: { M: '#d04848', N: '#8e2a2a' },
+      parts: [{ layer: 'body', map: ['MMMMMM', '.MNNM.', '..MM..'], x: 5, y: 11 }],
+      trophy: ['MMMMMM', '.MNNM.', '..MM..', '......'],
+    },
+    {
+      name: 'Sheriff vest',
+      unlocked: 'Sheriff vest unlocked! The law rides with you',
+      base: { M: '#8a5a32', N: '#5e3a1e' },
+      parts: [{ layer: 'body', map: ['N....N', 'NN..NN', 'NN.yNN', 'NN..NN'], x: 5, y: 13 }],
+      trophy: ['NN..NN', 'N.yy.N', 'N.yy.N', 'NN..NN'],
+      recolor: { b: 'N' },
+    },
+    {
+      name: 'Cowboy hat',
+      unlocked: 'Cowboy hat unlocked! A legend of the frontier',
+      base: { M: '#a0703e', N: '#6b4626' },
+      parts: [{ layer: 'head', map: ['....MMMM....', '...MMMMMM...', 'M..NNNNNN..M', 'MMMMMMMMMMMM'], x: 2, y: 3 }],
+      trophy: ['..MM..', '.NNNN.', 'MMMMMM', '......'],
+      hat: 'low',
+    },
+  ],
+}
+
 const knight: HeroClass = {
   id: 'knight',
   name: 'Knight',
@@ -332,7 +374,7 @@ const mage: HeroClass = {
   ],
 }
 
-export const HERO_CLASSES: Record<HeroClassId, HeroClass> = { adventurer, explorer, knight, farmer, king, mage }
+export const HERO_CLASSES: Record<HeroClassId, HeroClass> = { adventurer, explorer, knight, farmer, king, mage, cowboy }
 export const HERO_CLASS_IDS = Object.keys(HERO_CLASSES) as HeroClassId[]
 export const DEFAULT_HERO_CLASS: HeroClassId = 'adventurer'
 
