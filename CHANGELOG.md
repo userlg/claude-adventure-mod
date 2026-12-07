@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to this mod. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [1.1.0] - 2026-12-06
+
+### Added
+
+- Automatic session quest: Claude's own task list (`TodoWrite`, `TaskCreate`, `TaskUpdate`) shows up as the quest checklist, titled after the project folder. It needs no setup and starts empty in each session.
+- README screenshots in `docs/screenshots/`: the pane during a task, the six characters, evolution and prestige, and the hero's states.
+
+### Changed
+
+- A quest file now takes the place of the session quest only while it has stages.
+- README rewritten: session quest, quest priority, troubleshooting for both quest sources, and the sound fallback described as it works.
+
+## [1.0.0] - 2026-12-06
+
+### Added
+
+- Adventure pane with a live pixel-art hero: idle, walking, fatigue at 5, 10, 20 and 30 minutes, victory and defeat poses.
+- Six characters (adventurer, explorer, knight, farmer, king, mage) with their own palettes, gear, ranks and ambient touches.
+- XP, levels 1 to 100, an evolution every 20 levels and 50 prestiges with a medal.
+- Action log with animated icons, durations and a 1 to 5 weight meter.
+- Quest file tracker with XP per cleared stage and stages that fold away after 5 minutes.
+- 8-bit sounds and the commands `/adventure`, `/adventure-hero`, `/adventure-preview`, `/adventure-sound` and `/adventure-quest`.
