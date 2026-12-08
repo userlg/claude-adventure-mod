@@ -332,4 +332,4 @@ Claude Code plugin, Claude Code mod, Claude Code extension, Anthropic Claude, AI
 
 ## License
 
-No license is specified yet, so all rights are reserved by the author. To report a bug or suggest a character, [open an issue](https://github.com/userlg/claude-adventure-mod/issues).
+Released under the [MIT License](LICENSE). To report a bug or suggest a character, [open an issue](https://github.com/userlg/claude-adventure-mod/issues).
