@@ -105,6 +105,11 @@
   details { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin-bottom:10px; }
   summary { cursor:pointer; font-weight:600; }
   footer { color:var(--muted); text-align:center; font-size:.9rem; padding:40px 24px; border-top:1px solid var(--line); }
+  .tabs { display:flex; gap:8px; justify-content:center; margin-bottom:14px; }
+  .tabs button { font:inherit; font-weight:600; cursor:pointer; padding:8px 20px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text); }
+  .tabs button[aria-selected="true"] { background:var(--gold); border-color:var(--gold); color:#1a1405; }
+  video { display:block; margin:0 auto; width:100%; max-width:360px; height:auto; aspect-ratio:9/16; border-radius:14px; border:1px solid var(--line); background:#000; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
@@ -115,9 +120,24 @@
     <div class="cta">
       <a class="btn primary" href="https://github.com/userlg/claude-adventure-mod">Get it on GitHub</a>
       <a class="btn ghost" href="#install">Install in one line</a>
+      <a class="btn ghost" href="#video">Watch the video</a>
     </div>
     <img src="screenshots/pane.png" width="1280" height="900" alt="The Adventure pane in Claude Code: a knight at level 37, prestige 3, Claude's task list as a quest checklist and a log of tool calls with weight meters">
   </header>
+
+  <section id="video">
+    <h2>Watch what is new in 1.4.0</h2>
+    <div class="tabs" role="tablist" aria-label="Video language">
+      <button type="button" role="tab" id="tab-en" aria-controls="panel-en" aria-selected="true">English</button>
+      <button type="button" role="tab" id="tab-es" aria-controls="panel-es" aria-selected="false" lang="es">Español</button>
+    </div>
+    <div role="tabpanel" id="panel-en" aria-labelledby="tab-en">
+      <video controls playsinline preload="none" poster="videos/poster_en.jpg" src="videos/adventure_mod_1.4.0_en.mp4" lang="en" aria-label="What is new in adventure_mod 1.4.0, narrated in English"></video>
+    </div>
+    <div role="tabpanel" id="panel-es" aria-labelledby="tab-es" hidden>
+      <video controls playsinline preload="none" poster="videos/poster_es.jpg" src="videos/adventure_mod_1.4.0_es.mp4" lang="es" aria-label="Novedades de adventure_mod 1.4.0, narrado en español"></video>
+    </div>
+  </section>
 
   <section>
     <h2>What it does</h2>
@@ -193,5 +213,17 @@ Follow AGENTS.md in that repository step by step, run every check, and stop and 
   <p>adventure_mod is an independent community project and is not affiliated with Anthropic. All art and sounds are generated from code; holiday jingles use original or public-domain melodies.</p>
   <p><a href="https://github.com/userlg/claude-adventure-mod">GitHub</a> · <a href="https://github.com/userlg/claude-adventure-mod/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/userlg/claude-adventure-mod/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/userlg/claude-adventure-mod/issues">Report an issue</a></p>
 </footer>
+<script>
+  const tabs = [...document.querySelectorAll('[role="tab"]')]
+  const select = chosen => tabs.forEach(tab => {
+    const on = tab === chosen
+    const panel = document.getElementById(tab.getAttribute('aria-controls'))
+    tab.setAttribute('aria-selected', on)
+    panel.hidden = !on
+    if (!on) panel.querySelector('video').pause()
+  })
+  tabs.forEach(tab => tab.addEventListener('click', () => select(tab)))
+  if (navigator.language.startsWith('es')) select(tabs[1])
+</script>
 </body>
 </html>
