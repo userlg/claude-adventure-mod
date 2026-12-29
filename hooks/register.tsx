@@ -9,6 +9,8 @@ import type { ActionEntry, BackgroundTask, HeroClassId, Preview, Quest, Turn } f
 import { actionIcon, actionKindFor } from './action-icons'
 import { formatDuration, summarize, weightColor, weightFor, weightMeter, weightPips } from './actions'
 import { note, play, setQuietSession, setSoundEnabled, soundLog, SOUNDS, testSound, type Sound } from './audio'
+import { backdrop, SCENE_HEIGHT, SCENE_WIDTH } from './backdrop'
+import { dayOf, isSeasonId, SEASON_IDS, seasonFor, type SeasonId } from './seasons'
 import { confetti, hero, HERO_HEIGHT, HERO_WIDTH, material, type Appearance } from './hero'
 import { DEFAULT_HERO_CLASS, HERO_CLASS_IDS, HERO_CLASSES, isHeroClassId } from './heroes'
 import {
@@ -25,6 +27,7 @@ import {
   type Fatigue,
 } from './hero-state'
 import { medal } from './medal'
+import { announce, rememberRequest, setNotifyEnabled } from './notify'
 import { checkbox, type StageStatus } from './pixel'
 import {
   GEAR_COUNT,
@@ -46,6 +49,11 @@ const PANE = 'adventure'
 const PANE_TITLE = 'Adventure'
 const PREVIEW_MS = 30_000
 const HERO_CLASS_KEY = 'hero-class'
+const SEASON_KEY = 'season' // 'off', a theme id to pin, or unset to follow the date
+const SEASON_PLAYED_KEY = 'season-sound-day'
+const PANE_WIDTH = 300
+const TOUR_STEP_MS = 3000
+let tourStartedAt: number | null = null // /adventure-season tour: every theme in turn, silent
 const LOG_LIMIT = 30
 const IDLE_TURN: Turn = { busy: false, startedAt: 0, lastToolFailed: false }
 
@@ -61,6 +69,36 @@ const stageDoneAt = atom({ plugin: 'adventure_mod', key: 'stageDoneAt' } as cons
 const heroClass = atom({ plugin: 'adventure_mod', key: 'heroClass' } as const, DEFAULT_HERO_CLASS as HeroClassId, { shape: 'hero-class-1' })
 const hiddenStages = atom({ plugin: 'adventure_mod', key: 'hiddenStages' } as const, [] as string[], { shape: 'hidden-stages-1' })
 const background = atom({ plugin: 'adventure_mod', key: 'background' } as const, [] as BackgroundTask[], { shape: 'background-1' })
+
+const season = atom({ plugin: 'adventure_mod', key: 'season' } as const, null as string | null, { shape: 'season-1' })
+
+// ---------- Seasons ----------
+
+async function refreshSeason($: EngineInterface): Promise<SeasonId | null> {
+  const chosen = await $.store.get(SEASON_KEY)
+  const now = await $.clock.now()
+  const touring = tourStartedAt === null ? undefined : SEASON_IDS[Math.floor((now - tourStartedAt) / TOUR_STEP_MS)]
+  if (!touring) tourStartedAt = null
+  const wanted = touring ?? (chosen === 'off' ? null : isSeasonId(chosen) ? chosen : seasonFor(dayOf(now)))
+  if (wanted !== (await read($, season))) await update($, season, () => wanted)
+  return wanted
+}
+
+const stampFor = (now: number, theme: SeasonId) => {
+  const { year, month, day } = dayOf(now)
+  return `${year}-${month}-${day}:${theme}`
+}
+
+/** The theme's jingle: once a day, at the first request someone types (a scheduled task never types). */
+async function greetSeason($: EngineInterface) {
+  const today = await refreshSeason($)
+  if (!today) return
+  const now = await $.clock.now()
+  const stamp = stampFor(now, today)
+  if ((await $.store.get(SEASON_PLAYED_KEY)) === stamp) return
+  await $.store.set(SEASON_PLAYED_KEY, stamp) // before playing, so parallel sessions do not repeat it
+  await play($, `season_${today}`, now)
+}
 
 // ---------- Emotes and progression ----------
 
@@ -91,13 +129,16 @@ async function gainXp($: EngineInterface, points: number) {
   if (milestone.kind === 'prestige') {
     const ending = milestone.prestige >= MAX_PRESTIGE ? ' Max prestige!' : ' Back to level 1, keeping all your gear.'
     await celebrate($, 'prestige', `🏅 Prestige ${milestone.prestige}!${ending}`, 'medal')
+    await announce($, 'prestige', `🏅 Prestige ${milestone.prestige}!`)
   } else if (milestone.kind === 'evolution') {
     const piece = HERO_CLASSES[await read($, heroClass)].gear[milestone.slot - 1]!
     await celebrate($, 'evolution', `⚔️ Evolution: ${piece.unlocked}`, `gear${milestone.slot}`)
+    await announce($, 'evolution', `⚔️ Evolution: ${piece.name} unlocked`)
   } else {
     await showEmote($, 'levelup', `⭐ Level ${milestone.level}!`)
     await play($, 'level_up', await $.clock.now())
     $.ui.toast(`⭐ Level ${milestone.level}!`)
+    await announce($, 'levelup', `⭐ Level ${milestone.level}!`)
   }
 }
 
@@ -115,6 +156,7 @@ async function questChanged($: EngineInterface, cleared: number) {
   if (cleared <= 0) return
   await play($, 'stage_clear', now)
   $.ui.toast(`🏆 Stage cleared (+${XP_PER_STAGE * cleared} XP)`)
+  await announce($, 'stage', cleared > 1 ? `🏆 ${cleared} stages cleared` : '🏆 Stage cleared')
   await gainXp($, XP_PER_STAGE * cleared)
 }
 
@@ -133,7 +175,10 @@ export const register: Register = on => {
     const chosen = await $.store.get(HERO_CLASS_KEY)
     if (isHeroClassId(chosen)) await update($, heroClass, () => chosen)
     await $.command.register({ name: 'adventure-sound', description: 'Sound effects: /adventure-sound on | off | log | test [sound name]' })
+    await $.command.register({ name: 'adventure-notify', description: 'System notifications from other sessions: /adventure-notify on | off | test' })
     await $.command.register({ name: 'adventure-quest', description: 'Quest file: /adventure-quest shows it, /adventure-quest <path> sets it, /adventure-quest reset' })
+    await $.command.register({ name: 'adventure-season', description: 'Seasonal scene: /adventure-season auto | off | list | tour | <theme>' })
+    await refreshSeason($)
     const saved = Number((await $.store.get('xp')) ?? 0)
     await update($, xp, current => Math.max(current, Number.isFinite(saved) ? saved : 0))
     void $.ui.open({ id: PANE, title: PANE_TITLE })
@@ -142,6 +187,7 @@ export const register: Register = on => {
     // Atoms are written only when their value changes, so the pane redraws only then.
     $.clock.every(1000, async () => {
       const now = await $.clock.now()
+      await refreshSeason($)
       const tasks = await read($, background)
       const fresh = dropStale(tasks, now)
       if (fresh.length !== tasks.length) await update($, background, () => fresh)
@@ -227,6 +273,41 @@ export const register: Register = on => {
     return { text: `Quest file: ${await questFileFor($)}` }
   })
 
+  on('command.run', { command: 'adventure-season' }, async ($, e) => {
+    const choice = e.args.trim().toLowerCase()
+    if (choice === 'tour') {
+      tourStartedAt = await $.clock.now()
+      await refreshSeason($)
+      await $.ui.open({ id: PANE, title: PANE_TITLE })
+      return { text: `Tour: ${SEASON_IDS.length} scenes, ${TOUR_STEP_MS / 1000} s each.` }
+    }
+    if (choice === 'list') return { text: `Themes: ${SEASON_IDS.join(', ')}` }
+    if (choice === 'auto') await $.store.delete(SEASON_KEY)
+    else if (choice === 'off' || isSeasonId(choice)) await $.store.set(SEASON_KEY, choice)
+    else return { text: `Showing: ${(await refreshSeason($)) ?? 'off'}. Usage: /adventure-season auto | off | list | <theme>` }
+    const shown = await refreshSeason($)
+    await $.ui.open({ id: PANE, title: PANE_TITLE })
+    if (shown && isSeasonId(choice)) {
+      const now = await $.clock.now()
+      await $.store.set(SEASON_PLAYED_KEY, stampFor(now, shown)) // the next request does not play it again
+      await play($, `season_${shown}`, now)
+    }
+    return { text: shown ? `Scene: ${shown}.` : 'Seasonal scenes off.' }
+  })
+
+  on('command.run', { command: 'adventure-notify' }, async ($, e) => {
+    const choice = e.args.trim().toLowerCase()
+    if (choice === 'on' || choice === 'off') {
+      await setNotifyEnabled($, choice === 'on')
+      return { text: `Notifications ${choice}.` }
+    }
+    if (choice === 'test') {
+      await announce($, 'test', '🧪 Adventure test notification')
+      return { text: 'Switch to another session now: the test notification arrives in 5 s if you are not looking at this one. /adventure-sound log shows whether it was sent.' }
+    }
+    return { text: 'Usage: /adventure-notify on | off | test' }
+  })
+
   on('command.run', { command: 'adventure-sound' }, async ($, e) => {
     const choice = e.args.trim().toLowerCase()
     if (choice === 'on' || choice === 'off') {
@@ -256,6 +337,7 @@ export const register: Register = on => {
       if (now - current.startedAt < CELEBRATION_MIN_TASK_MS) return next(e)
       const outcome = outcomeEmote(current.lastToolFailed, now)
       if (await showEmote($, outcome.kind, outcome.title)) await play($, outcome.kind as Sound, now)
+      await announce($, outcome.kind === 'defeat' ? 'defeat' : 'victory', outcome.kind === 'defeat' ? '⚠️ Task failed' : '✅ Task complete')
     }
     return next(e)
   })
@@ -317,7 +399,11 @@ export const register: Register = on => {
   on('prompt.submit', async ($, e, next) => {
     // The app wraps a scheduled task's prompt in this tag; /loop does not. Someone typing there unmutes it.
     if (e.text.trimStart().startsWith('<scheduled-task ')) await setQuietSession($, true)
-    else if (e.origin.kind === 'composer' || e.origin.kind === 'bridge') await setQuietSession($, false)
+    else if (e.origin.kind === 'composer' || e.origin.kind === 'bridge') {
+      await setQuietSession($, false)
+      await rememberRequest($, e.text)
+      await greetSeason($)
+    }
     if (e.origin.kind === 'task-notification') {
       const { id, status } = parseNotification(e.text)
       const before = await read($, background)
@@ -339,6 +425,7 @@ export const register: Register = on => {
         const title = failed ? 'A background task failed' : 'Background task complete!'
         if (await showEmote($, kind, title)) await play($, kind, await $.clock.now())
         $.ui.toast(failed ? `⚠️ ${title}` : `✅ ${title}`)
+        await announce($, 'background', failed ? `⚠️ ${title}` : `✅ ${title}`)
       }
     }
     return next(e)
@@ -360,6 +447,7 @@ export const register: Register = on => {
     const look = await read($, preview)
     const hidden = new Set(await read($, hiddenStages))
     const chosenClass = await read($, heroClass)
+    const theme = await read($, season)
 
     const appearance: Appearance = look
       ? { prestige: look.prestige, evolution: look.evolution, heroClass: look.heroClass ?? chosenClass }
@@ -372,7 +460,9 @@ export const register: Register = on => {
     const heroWidth = celebrating ? 88 : 64
     const status = scene
       ? scene.title
-      : `${busy ? FATIGUE_LABELS[tiredness] : 'Awaiting orders'} · ${nextGoal(progress)}`
+      : tourStartedAt !== null
+        ? `Scene: ${theme}`
+        : `${busy ? FATIGUE_LABELS[tiredness] : 'Awaiting orders'} · ${nextGoal(progress)}`
     const backgroundLine = tasks.length > 0 ? `⏳ ${tasks.length} background ${tasks.length === 1 ? 'task' : 'tasks'} running` : ''
     const statusColor = scene?.kind === 'defeat' ? '#e0504a' : scene ? '#f4c542' : undefined
 
@@ -383,7 +473,7 @@ export const register: Register = on => {
     // A quest with nothing left to show (none, or all stages done over 5 min ago) leaves the pane,
     // and the log takes its room until the next quest arrives.
     const showQuest = visible.length > 0
-    const logRows = Math.max(3, (e.viewport?.rows ?? 30) - (showQuest ? 20 : 12))
+    const logRows = Math.max(3, (e.viewport?.rows ?? 30) - (showQuest ? 20 : 12) - (theme ? 6 : 0))
 
     // Without Svg (terminal) everything falls back to text.
     const mark = (s: StageStatus) =>
@@ -437,6 +527,13 @@ export const register: Register = on => {
             </Box>
           )}
         </Box>
+
+        {/* In a strip of its own: drawn over the header it hides the text. */}
+        {Svg && isSeasonId(theme) && (
+          <Box flexDirection="row" justifyContent="center">
+            <Svg source={backdrop(theme)} alt={`${theme} scene`} width={PANE_WIDTH} height={(PANE_WIDTH * SCENE_HEIGHT) / SCENE_WIDTH} />
+          </Box>
+        )}
 
         {showQuest && (
         <Box flexDirection="column" gap={1}>

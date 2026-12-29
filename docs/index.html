@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Adventure Mod: a pixel-art RPG pane for Claude Code</title>
+<meta name="description" content="Free, open-source Claude Code mod: a pixel-art RPG hero that levels up with every tool call, tires on long tasks and turns your agent's tasks into quests.">
+<link rel="canonical" href="https://userlg.github.io/claude-adventure-mod/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#12121c">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Claude Adventure Mod">
+<meta property="og:title" content="Claude Adventure Mod: a pixel-art RPG pane for Claude Code">
+<meta property="og:description" content="A hero that levels up, gets tired and turns your AI agent's tasks into quests. Free, open-source mod for Claude Code.">
+<meta property="og:url" content="https://userlg.github.io/claude-adventure-mod/">
+<meta property="og:image" content="https://userlg.github.io/claude-adventure-mod/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The seven adventure_mod heroes in pixel art: adventurer, explorer, knight, farmer, king, mage and cowboy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Claude Adventure Mod: a pixel-art RPG pane for Claude Code">
+<meta name="twitter:description" content="A hero that levels up, gets tired and turns your AI agent's tasks into quests. Free and open source.">
+<meta name="twitter:image" content="https://userlg.github.io/claude-adventure-mod/social-preview.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Claude Adventure Mod (adventure_mod)",
+  "alternateName": ["adventure_mod", "claude-adventure-mod"],
+  "description": "A pixel-art RPG progress pane for Claude Code: a hero that walks while the agent works, gets tired on long tasks, earns XP per tool call and turns the agent's task list into a quest.",
+  "applicationCategory": "DeveloperApplication",
+  "applicationSubCategory": "Claude Code mod",
+  "operatingSystem": "Windows, macOS, Linux",
+  "softwareVersion": "1.4.0",
+  "programmingLanguage": "TypeScript",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "url": "https://userlg.github.io/claude-adventure-mod/",
+  "downloadUrl": "https://github.com/userlg/claude-adventure-mod",
+  "codeRepository": "https://github.com/userlg/claude-adventure-mod",
+  "screenshot": "https://userlg.github.io/claude-adventure-mod/screenshots/pane.png",
+  "image": "https://userlg.github.io/claude-adventure-mod/social-preview.png",
+  "author": { "@type": "Person", "name": "userlg", "url": "https://github.com/userlg" },
+  "keywords": "Claude Code mod, Claude Code plugin, RPG, pixel art, gamification, AI coding agent, task tracker, progress panel"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is a Claude Code mod?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A mod is a Claude Code plugin with TypeScript code that runs inside Claude Code. It can draw a pane beside the chat, add slash commands and react to tool calls. adventure_mod uses that to draw an RPG pane." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is adventure_mod free?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is open source under the MIT License, and all its art and sounds are generated from code." }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I install adventure_mod?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Clone https://github.com/userlg/claude-adventure-mod and add the folder to CLAUDE_CODE_PLUGIN_DIRS in the env block of ~/.claude/settings.json, or start Claude Code with --plugin-dir. The Adventure pane opens in the next session." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it slow Claude down or use tokens?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. It only reacts to what Claude Code already does (tool calls, turns and the task list) and sends nothing to the model." }
+    }
+  ]
+}
+</script>
+
+<style>
+  :root { --bg:#0e0f17; --panel:#171824; --line:#2a2b3d; --text:#e6e6f0; --muted:#a3a4b8; --gold:#f2c23c; --green:#4caf50; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(1200px 600px at 10% -10%, #2a2350 0%, transparent 60%), var(--bg); color:var(--text);
+         font:17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color:var(--gold); }
+  main { max-width:1040px; margin:0 auto; padding:56px 24px 40px; }
+  header { text-align:center; }
+  h1 { font-size:clamp(2rem, 5vw, 3.2rem); line-height:1.15; margin:0 0 16px; }
+  h1 span { color:var(--gold); }
+  .lead { color:var(--muted); font-size:1.2rem; max-width:720px; margin:0 auto 28px; }
+  .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:40px; }
+  .btn { display:inline-block; padding:12px 22px; border-radius:10px; font-weight:600; text-decoration:none; }
+  .btn.primary { background:var(--gold); color:#1a1405; }
+  .btn.ghost { border:1px solid var(--line); color:var(--text); }
+  img { max-width:100%; height:auto; border-radius:14px; border:1px solid var(--line); display:block; margin:0 auto; }
+  h2 { font-size:1.7rem; margin:56px 0 16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .card h3 { margin:0 0 6px; font-size:1.05rem; color:var(--gold); }
+  .card p { margin:0; color:var(--muted); font-size:.95rem; }
+  pre { background:#0a0b12; border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:.9rem; }
+  code { font-family:ui-monospace, "Cascadia Code", Consolas, monospace; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  details { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin-bottom:10px; }
+  summary { cursor:pointer; font-weight:600; }
+  footer { color:var(--muted); text-align:center; font-size:.9rem; padding:40px 24px; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Claude Adventure Mod: a <span>pixel-art RPG</span> pane for Claude Code</h1>
+    <p class="lead">adventure_mod is a free, open-source mod for Claude Code. While your AI coding agent works, a pixel-art hero walks beside the chat, gets tired on long tasks, earns XP for every tool call and turns the agent's task list into a quest.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/userlg/claude-adventure-mod">Get it on GitHub</a>
+      <a class="btn ghost" href="#install">Install in one line</a>
+    </div>
+    <img src="screenshots/pane.png" width="1280" height="900" alt="The Adventure pane in Claude Code: a knight at level 37, prestige 3, Claude's task list as a quest checklist and a log of tool calls with weight meters">
+  </header>
+
+  <section>
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><h3>Live hero</h3><p>Idles while Claude waits and walks while it works. Sprites are SVG with CSS animation.</p></div>
+      <div class="card"><h3>Fatigue</h3><p>A long turn wears the hero down: sweat at 5 minutes, tired at 10, panting at 20, exhausted at 30.</p></div>
+      <div class="card"><h3>Victory or defeat</h3><p>A jump when a turn ends well, a rain cloud when the last tool call failed.</p></div>
+      <div class="card"><h3>XP and prestige</h3><p>Levels 1 to 100, new gear every 20 levels, then up to 50 prestiges with medals, auras, halos and wings.</p></div>
+      <div class="card"><h3>Action log</h3><p>Every tool call with an animated pixel icon, a summary, its duration and a weight from 1 to 5.</p></div>
+      <div class="card"><h3>Automatic quest</h3><p>Claude's own task list (TodoWrite, TaskCreate, TaskUpdate) becomes a checklist. A JSON quest file can track jobs across sessions.</p></div>
+      <div class="card"><h3>Background tasks</h3><p>Shells and monitors left running in the background are listed under the hero until they finish.</p></div>
+      <div class="card"><h3>8-bit sounds</h3><p>Synthesized sounds for checks, level ups, quests, victory and fatigue. One command mutes them.</p></div>
+      <div class="card"><h3>Seasonal scenes</h3><p>An animated scene under the hero for holidays and seasons, each with a short jingle.</p></div>
+      <div class="card"><h3>Notifications</h3><p>A system notice when another session finishes, fails or levels up your hero.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Seven heroes, one progress</h2>
+    <p>Pick a character with <code>/adventure-hero &lt;id&gt;</code>: adventurer, explorer, knight, farmer, king, mage or cowboy. All seven share the same level, XP and prestige, and each has its own gear, ranks and ambient effect.</p>
+    <img src="screenshots/heroes.png" width="1280" height="560" loading="lazy" alt="The seven adventure_mod characters fully geared: adventurer, explorer, knight, farmer, king, mage and cowboy">
+    <h2>Scenes for every date</h2>
+    <p>Snow and a nativity at Christmas, the Three Kings in January, pumpkins at Halloween, fireworks at New Year, and the four seasons (northern hemisphere) in between. Turn it off with <code>/adventure-season off</code>.</p>
+    <img src="screenshots/seasons.png" width="866" height="408" loading="lazy" alt="Six seasonal scenes: Nativity, Three Kings, Halloween, New Year, Easter and Day of the Dead">
+    <h2>Every state of a long task</h2>
+    <img src="screenshots/states.png" width="1280" height="500" loading="lazy" alt="The explorer working, sweating, tired, very tired, exhausted, in victory, in defeat and getting an item">
+    <h2>Progression and prestige</h2>
+    <img src="screenshots/progression.png" width="1280" height="680" loading="lazy" alt="The adventurer at levels 1, 20, 40, 60 and 80, and the mage at prestige 1, 10, 20, 30, 40 and 50">
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p>You need Claude Code with mod support (tested on 2.1.335). Clone the repository:</p>
+    <pre><code>git clone https://github.com/userlg/claude-adventure-mod.git adventure_mod</code></pre>
+    <p>Then load it in every session by adding the folder to the <code>env</code> block of <code>~/.claude/settings.json</code> (forward slashes, even on Windows):</p>
+    <pre><code>{
+  "env": {
+    "CLAUDE_CODE_PLUGIN_DIRS": "C:/path/to/adventure_mod"
+  }
+}</code></pre>
+    <p>Or for one session: <code>claude --plugin-dir /path/to/adventure_mod</code>. The Adventure pane opens by itself in the next session; if you close it, run <code>/adventure</code>.</p>
+    <p>Prefer to let your agent do it? Paste this into Claude Code:</p>
+    <pre><code>Install the adventure_mod Claude Code mod from https://github.com/userlg/claude-adventure-mod.
+Follow AGENTS.md in that repository step by step, run every check, and stop and tell me if a step fails twice.</code></pre>
+  </section>
+
+  <section>
+    <h2>Commands</h2>
+    <table>
+      <tr><th>Command</th><th>What it does</th></tr>
+      <tr><td><code>/adventure</code></td><td>Opens the Adventure pane.</td></tr>
+      <tr><td><code>/adventure-hero [id]</code></td><td>Picks one of the seven characters.</td></tr>
+      <tr><td><code>/adventure-preview &lt;prestige&gt; &lt;evolution&gt; [id]</code></td><td>Previews any look for 30 seconds.</td></tr>
+      <tr><td><code>/adventure-sound on | off | test | log</code></td><td>Turns sounds on or off, tests one or lists the last 100.</td></tr>
+      <tr><td><code>/adventure-quest [path | reset]</code></td><td>Shows or sets the quest file.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>FAQ</h2>
+    <details><summary>What is a Claude Code mod?</summary><p>A mod is a Claude Code plugin with TypeScript code that runs inside Claude Code. It can draw a pane beside the chat, add slash commands and react to tool calls. adventure_mod uses that to draw an RPG pane. See the <a href="https://code.claude.com/docs/en/plugins/mods/overview">official mods overview</a>.</p></details>
+    <details><summary>Is adventure_mod free?</summary><p>Yes. It is open source under the MIT License, and all its art and sounds are generated from code.</p></details>
+    <details><summary>Does it slow Claude down or use tokens?</summary><p>No. It only reacts to what Claude Code already does (tool calls, turns and the task list) and sends nothing to the model.</p></details>
+    <details><summary>Does it work in the terminal?</summary><p>The full pixel-art pane needs a surface that draws panes, such as the Claude desktop app. A terminal gets a text version.</p></details>
+  </section>
+
+  <section>
+    <h2>See it in motion</h2>
+    <p>Short demos: <a href="https://youtube.com/shorts/59K7ErY2mWE">English</a> · <a href="https://youtube.com/shorts/mbxXT2DwoiA">Español</a>.</p>
+  </section>
+</main>
+<footer>
+  <p>adventure_mod is an independent community project and is not affiliated with Anthropic. All art and sounds are generated from code; holiday jingles use original or public-domain melodies.</p>
+  <p><a href="https://github.com/userlg/claude-adventure-mod">GitHub</a> · <a href="https://github.com/userlg/claude-adventure-mod/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/userlg/claude-adventure-mod/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/userlg/claude-adventure-mod/issues">Report an issue</a></p>
+</footer>
+</body>
+</html>

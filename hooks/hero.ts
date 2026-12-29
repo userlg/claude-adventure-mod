@@ -89,6 +89,9 @@ const HAIR_HEAD = ['....kkkk....', '...khhhhk...', '..khhhhhhk..', '..khhsshhk..
 const BEARD = ['', '', '', '', '', '...hhsshh...', '...khhhhk...', '.....hh.....']
 const TORSO = ['', '', '', '', '', '', '', '..kTttttTk..', '.kTttttttTk.', '.kTttttttTk.', '..kttttttk..', '..kddddddk..']
 const EYES_CLOSED = ['', '', '', '', '....s..s....']
+// Happy closed eyes for a victory: each eye bends down and out like a small arc, with a blush below.
+const EYES_HAPPY = ['', '', '', '', '....e..e....', '...ep..pe...']
+const BLUSH = '#e8847a'
 const STANDING = ['..kjjkkjjk..', '..kjk..kjk..', '..kbk..kbk..', '.kbbk..kbbk.']
 const STEP_A = ['..kjjkkjjk..', '.kjjk...kjk.', '.kbk....kbk.', 'kbbk....kbbk']
 const STEP_B = ['...kjjjjk...', '...kjjjk....', '...kbbk.....', '...kbbbk....']
@@ -99,12 +102,10 @@ const WING_LEFT = ['..W', '.WW', 'WWW', 'WWA', 'WA.', 'A..'] // (0, 8), prestige
 const WING_RIGHT = ['W..', 'WW.', 'WWW', 'AWW', '.AW', '..A'] // (13, 8)
 const MEDAL_TROPHY = ['.r..r.', '..rr..', '.yyyy.', '.yMMy.']
 
-// Arms raised: from the shoulders to the hands above the head.
-const ARMS_UP: Point[] = [
-  [3, 12], [3, 11], [4, 10], [4, 9], [4, 8], [4, 7], [5, 6], [5, 5],
-  [12, 12], [12, 11], [11, 10], [11, 9], [11, 8], [11, 7], [10, 6], [10, 5],
-]
-const HANDS_UP: Point[] = [[5, 4], [10, 4]]
+// Arms raised in a cheering V, outlined and outside the head, drawn under the torso so the
+// shoulders cover their ends. LEFT_ARM_UP sits at (0, 3); the right arm is its mirror at (11, 3).
+const LEFT_ARM_UP = ['.kk..', 'kssk.', 'kssk.', 'kTtk.', 'kTtk.', 'kTtk.', '.kTtk', '.kTtk', '..kTt', '..kT.']
+const RIGHT_ARM_UP = LEFT_ARM_UP.map(row => [...row].reverse().join(''))
 const RAYS: Point[] = [[4, 0], [11, 0], [3, 2], [12, 2]]
 const PARTICLES: [number, number, string][] = [[1, 19, 'd1'], [14, 17, 'd2'], [2, 11, 'd3'], [13, 10, '']]
 const SWEAT_DROPS: [number, number, string][] = [[4, 8, ''], [11, 9, 'd2'], [12, 7, 'd1']]
@@ -236,7 +237,8 @@ function drawHero(a: Appearance, { pose, fatigue, trophy }: HeroOptions): string
   // Head, headwear and what floats above it (droops as one piece).
   let head = pixels(cls.head === 'hood' ? HOOD_HEAD : HAIR_HEAD, skin, BODY_X, BODY_Y)
   if (cls.beard) head += pixels(BEARD, skin, BODY_X, BODY_Y)
-  if (pose === 'victory' || pose === 'defeat') head += pixels(EYES_CLOSED, skin, BODY_X, BODY_Y)
+  if (pose === 'victory') head += pixels(EYES_HAPPY, { ...skin, p: BLUSH }, BODY_X, BODY_Y)
+  else if (pose === 'defeat') head += pixels(EYES_CLOSED, skin, BODY_X, BODY_Y)
   else if (pose !== 'celebrate') head += group('bl', pixels(EYES_CLOSED, skin, BODY_X, BODY_Y))
   if (pose === 'walk' && fatigue >= 2) head += dots(UNDER_EYES, BASE.u!)
   head += gear.layers.head
@@ -258,7 +260,8 @@ function drawHero(a: Appearance, { pose, fatigue, trophy }: HeroOptions): string
     const trophyMap = trophy === 'medal' ? MEDAL_TROPHY : piece?.trophy
     const raisedMaterial = piece ? (pieceMaterial(Number(trophy!.slice(4)), piece, { ...a, evolution: GEAR_COUNT }) ?? material(a.prestige)) : material(a.prestige)
     const raised = trophyMap ? pixels(trophyMap, { ...palette, ...raisedMaterial }, 5, 0) : ''
-    const jumper = back + body + legs(STANDING) + dots(ARMS_UP, skin.T!) + dots(HANDS_UP, skin.s!) + headGroup + raised + group('ry', dots(RAYS, BASE.w!))
+    const arms = pixels(LEFT_ARM_UP, skin, 0, 3) + pixels(RIGHT_ARM_UP, skin, 11, 3)
+    const jumper = back + arms + body + legs(STANDING) + headGroup + raised + group('ry', dots(RAYS, BASE.w!))
     scene = group('fl', group('jp', jumper))
   } else if (pose === 'defeat') {
     const limpHands: Point[] = [[12, 16], ...(leftHeld ? [] : [[3, 16] as Point])]

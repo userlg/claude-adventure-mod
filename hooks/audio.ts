@@ -5,6 +5,8 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
+import { SEASON_IDS, type SeasonId } from './seasons'
+
 export type Sound =
   | 'check'
   | 'fail'
@@ -18,9 +20,11 @@ export type Sound =
   | 'tired'
   | 'panting'
   | 'exhausted'
+  | `season_${SeasonId}`
 
 export const SOUNDS: readonly Sound[] = [
   'check', 'fail', 'level_up', 'stage_clear', 'evolution', 'prestige', 'victory', 'defeat', 'sweat', 'tired', 'panting', 'exhausted',
+  ...SEASON_IDS.map(id => `season_${id}` as const),
 ]
 
 const CHECK_TAKES = 3
@@ -43,6 +47,10 @@ const quiet = atom({ plugin: 'adventure_mod', key: 'quiet' } as const, false)
 
 export async function setQuietSession($: EngineInterface, value: boolean): Promise<void> {
   await update($, quiet, () => value)
+}
+
+export async function isQuietSession($: EngineInterface): Promise<boolean> {
+  return read($, quiet)
 }
 
 export async function note($: EngineInterface, what: string, outcome: string): Promise<void> {

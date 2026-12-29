@@ -2,6 +2,20 @@
 
 All notable changes to this mod. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [1.4.0] - 2026-12-29
+
+### Added
+
+- Seasonal scenes: an animated pixel-art scene under the hero for holidays through the year (Christmas and Nativity, New Year, Three Kings, Halloween, Day of the Dead, Easter, Carnival and many more), with the four seasons on the other days. Each has a short 8-bit jingle, played once a day at your first request. `/adventure-season auto | off | list | tour | <theme>` controls them; `tour` shows every scene for 3 seconds each. Seasons follow the northern hemisphere. Lunar and Hebrew dates are approximate and listed up to 2030.
+- System notifications for what happens in other sessions: a finished or failed task, a background task, a level up, an evolution, a prestige and a cleared stage. Each one names the session by its folder and the start of its first request. A notice is dropped if you return to that session first, and scheduled sessions never send any. `/adventure-notify on | off | test` controls them, and `/adventure-sound log` lists each notice and whether it was sent.
+
+### Fixed
+
+- The victory and celebration poses raise both arms in a clear V, with outlined sleeves and hands beside the head. Before, the head covered the thin arms and only the hands showed above it, like two floating horns.
+- The victory pose shows happy closed eyes with a blush. Before, the closed eyes were painted in skin color and the face looked blank.
+
 ## [1.3.5] - 2026-12-07
 
 ### Fixed

@@ -74,8 +74,12 @@ declare module 'claude-code' {
       heroClass: Shaped<HeroClassId>
       /** Background shells and monitors still running; the hero keeps working while any is. */
       background: Shaped<BackgroundTask[]>
+      /** The id of the theme behind the hero, or null with themes off. */
+      season: Shaped<string | null>
       /** True in a scheduled task's session: no sounds there. */
       quiet: boolean
+      /** The start of this session's first request: it names the session in system notifications. */
+      sessionRequest: string
     }
   }
 }
