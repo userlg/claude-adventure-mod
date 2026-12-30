@@ -2,7 +2,7 @@
 
 # Claude Adventure Mod (adventure_mod)
 
-**A pixel-art RPG pane for Claude Code that shows your agent's work as it happens.**
+**A pixel-art RPG pet for Claude Code: a coding companion that shows your agent's work as it happens.**
 
 [Website](https://userlg.github.io/claude-adventure-mod/) · [Install](#quick-start) · [Characters](#characters) · [Commands](#commands)
 
@@ -26,6 +26,7 @@ Once installed, it works in every project and session. It reacts only to what Cl
 
 ## Contents
 
+- [A coding pet for Claude Code](#a-coding-pet-for-claude-code)
 - [Features](#features)
 - [Characters](#characters)
 - [Quick start](#quick-start)
@@ -38,6 +39,12 @@ Once installed, it works in every project and session. It reacts only to what Cl
 - [Troubleshooting](#troubleshooting)
 - [Changelog](#changelog)
 - [License](#license)
+
+## A coding pet for Claude Code
+
+adventure_mod gives Claude Code a pet you can watch: a pixel-art hero that lives in a pane beside the chat. It walks while Claude works, tires on long tasks, celebrates when a turn ends well and keeps its level between sessions.
+
+If you miss the `/buddy` pet that left Claude Code in April 2026, this is a different kind of companion, not a copy of it. There is nothing to feed or hatch: it grows from the tool calls your agent makes.
 
 ## Features
 
@@ -343,7 +350,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Keywords
 
-Claude Code plugin, Claude Code mod, Claude Code extension, Anthropic Claude, AI coding agent, agentic coding, agent progress panel, task tracker, quest log, developer productivity, gamification, pixel art, 8-bit, RPG, TypeScript, SVG.
+Claude Code plugin, Claude Code mod, Claude Code pet, coding companion, Claude Code extension, Anthropic Claude, AI coding agent, agentic coding, agent progress panel, task tracker, quest log, developer productivity, gamification, pixel art, 8-bit, RPG, TypeScript, SVG.
 
 ## License
 
